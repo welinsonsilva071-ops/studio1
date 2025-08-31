@@ -95,7 +95,7 @@ const editVideoFlow = ai.defineFlow(
       videoDownloadResponse.status !== 200 ||
       !videoDownloadResponse.body
     ) {
-      throw new Error('Falha ao baixar o vídeo');
+      throw new Error(`Falha ao baixar o vídeo. Status: ${videoDownloadResponse?.status}`);
     }
     
     const videoBuffer = await videoDownloadResponse.arrayBuffer();
