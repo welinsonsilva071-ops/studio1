@@ -9,12 +9,14 @@ import { TextPanel } from "./panels/text-panel";
 import { StickersPanel } from "./panels/stickers-panel";
 import { AiPanel } from "./panels/ai-panel";
 import { CropPanel } from "./panels/crop-panel";
+import { AudioPanel } from "./panels/audio-panel";
 import { Card } from "../ui/card";
 
 interface PropertiesSidebarProps {
   selectedTool: Tool;
-  setImageUrl: (url: string) => void;
-  imageUrl: string;
+  setMedia: (url: string, type: string) => void;
+  mediaUrl: string;
+  mediaType: string;
   setIsLoading: (isLoading: boolean) => void;
   setLoadingMessage: (message: string) => void;
   setFilterClass: (className: string) => void;
@@ -32,7 +34,9 @@ export function PropertiesSidebar(props: PropertiesSidebarProps) {
       case "text":
         return <TextPanel />;
       case "stickers":
-        return <StickersPanel {...props} />;
+        return <StickersPanel mediaUrl={props.mediaUrl} />;
+      case "audio":
+        return <AudioPanel {...props} />;
       case "ai":
         return <AiPanel {...props} />;
       case "crop":

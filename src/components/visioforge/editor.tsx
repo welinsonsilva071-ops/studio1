@@ -8,7 +8,7 @@ import { PropertiesSidebar } from './properties-sidebar';
 import { Button } from '@/components/ui/button';
 import { UploadCloud } from 'lucide-react';
 
-export type Tool = 'adjust' | 'filters' | 'text' | 'stickers' | 'ai' | 'crop';
+export type Tool = 'adjust' | 'filters' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio';
 
 export function Editor() {
     const [selectedTool, setSelectedTool] = useState<Tool>('adjust');
@@ -65,8 +65,9 @@ export function Editor() {
                 <div className="w-full flex-grow-0">
                     <PropertiesSidebar
                         selectedTool={selectedTool}
-                        setImageUrl={(url) => handleSetMedia(url, 'image/png')} // AI functions return images
-                        imageUrl={mediaUrl}
+                        setMedia={(url, type) => handleSetMedia(url, type)}
+                        mediaUrl={mediaUrl}
+                        mediaType={mediaType}
                         setIsLoading={setIsLoading}
                         setLoadingMessage={setLoadingMessage}
                         setFilterClass={setFilterClass}

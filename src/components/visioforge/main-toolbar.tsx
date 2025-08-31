@@ -17,6 +17,7 @@ const tools: { name: Tool; icon: React.FC<React.SVGProps<SVGSVGElement>>; label:
     { name: 'filters', icon: Icons.filters, label: 'Filtros' },
     { name: 'text', icon: Icons.text, label: 'Texto' },
     { name: 'stickers', icon: Icons.stickers, label: 'Adesivos' },
+    { name: 'audio', icon: Icons.audio, label: 'Áudio' },
     { name: 'ai', icon: Icons.ai, label: 'Magia de IA' },
 ];
 

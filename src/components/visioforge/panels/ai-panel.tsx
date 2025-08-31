@@ -9,13 +9,13 @@ import { useToast } from "@/hooks/use-toast";
 import { removeUnwantedObjects } from '@/ai/flows/remove-unwanted-objects';
 
 interface AiPanelProps {
-    imageUrl: string;
-    setImageUrl: (url: string) => void;
+    mediaUrl: string;
+    setMedia: (url: string, type: string) => void;
     setIsLoading: (isLoading: boolean) => void;
     setLoadingMessage: (message: string) => void;
 }
 
-export function AiPanel({ imageUrl, setImageUrl, setIsLoading, setLoadingMessage }: AiPanelProps) {
+export function AiPanel({ mediaUrl, setMedia, setIsLoading, setLoadingMessage }: AiPanelProps) {
     const { toast } = useToast();
     const [objectToRemove, setObjectToRemove] = useState('');
 
@@ -29,11 +29,11 @@ export function AiPanel({ imageUrl, setImageUrl, setIsLoading, setLoadingMessage
         setLoadingMessage('Removendo objeto com IA...');
         try {
             const result = await removeUnwantedObjects({
-                mediaDataUri: imageUrl,
+                mediaDataUri: mediaUrl,
                 objectDescription: objectToRemove,
             });
             if (result.cleanedMediaDataUri) {
-                setImageUrl(result.cleanedMediaDataUri);
+                setMedia(result.cleanedMediaDataUri, 'image/png');
                  toast({ title: 'Sucesso', description: 'Objeto removido com sucesso.' });
             } else {
                 throw new Error('A IA não retornou uma imagem limpa.');

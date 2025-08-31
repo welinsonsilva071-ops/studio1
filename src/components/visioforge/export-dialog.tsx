@@ -19,7 +19,25 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 
+const exportOptions = {
+    'image': [
+        { value: 'png', label: 'PNG' },
+        { value: 'jpg', label: 'JPG' },
+    ],
+    'video': [
+        { value: '1080p_60', label: '1080p 60fps' },
+        { value: '1080p_30', label: '1080p 30fps' },
+        { value: '720p_60', label: '720p 60fps' },
+        { value: '720p_30', label: '720p 30fps' },
+        { value: '2k_60', label: '2k 60fps' },
+        { value: '2k_30', label: '2k 30fps' },
+    ]
+};
+
 export function ExportDialog({ children }: { children: React.ReactNode }) {
+  // A simple check, in a real app this would come from the editor state
+  const mediaType = 'video'; 
+
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -33,17 +51,17 @@ export function ExportDialog({ children }: { children: React.ReactNode }) {
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="format" className="text-right">
-              Formato
+              Qualidade
             </Label>
-            <Select defaultValue="png">
+            <Select defaultValue={mediaType === 'image' ? 'png' : '1080p_30'}>
               <SelectTrigger id="format" className="col-span-3">
                 <SelectValue placeholder="Selecione um formato" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="png">PNG</SelectItem>
-                <SelectItem value="jpg">JPG</SelectItem>
-                <SelectItem value="mp4">MP4 (Vídeo)</SelectItem>
-                <SelectItem value="mov">MOV (Vídeo)</SelectItem>
+                {mediaType === 'image' 
+                    ? exportOptions.image.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)
+                    : exportOptions.video.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)
+                }
               </SelectContent>
             </Select>
           </div>

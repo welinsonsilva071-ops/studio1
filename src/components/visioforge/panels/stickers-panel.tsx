@@ -11,7 +11,7 @@ import Image from 'next/image';
 import { cn } from '@/lib/utils';
 
 interface StickersPanelProps {
-    imageUrl: string;
+    mediaUrl: string;
 }
 
 const stickerExamples: Record<string, string[]> = {
@@ -23,7 +23,7 @@ const stickerExamples: Record<string, string[]> = {
     'padrão': ['sorriso', 'coração', 'estrela', 'joinha'],
 };
 
-export function StickersPanel({ imageUrl }: StickersPanelProps) {
+export function StickersPanel({ mediaUrl }: StickersPanelProps) {
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
     const [categories, setCategories] = useState<string[]>([]);
@@ -33,7 +33,7 @@ export function StickersPanel({ imageUrl }: StickersPanelProps) {
         setIsLoading(true);
         setCategories([]);
         try {
-            const result = await suggestStickerCategories({ photoDataUri: imageUrl });
+            const result = await suggestStickerCategories({ photoDataUri: mediaUrl });
             if (result.categories && result.categories.length > 0) {
                 setCategories(result.categories);
                 setSelectedCategory(result.categories[0]);
