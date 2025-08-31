@@ -44,7 +44,7 @@ export function Editor() {
 
     return (
         <div className="flex flex-col h-screen bg-background text-foreground font-body">
-            <Header onUploadClick={handleUploadClick} />
+            <Header onUploadClick={handleUploadClick} mediaType={mediaType} />
             <input
                 type="file"
                 ref={fileInputRef}
