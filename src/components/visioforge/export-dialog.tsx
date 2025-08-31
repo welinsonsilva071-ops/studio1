@@ -12,29 +12,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { EditorState } from "./editor";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Terminal } from "lucide-react";
 
-
-const exportOptions = {
-    'video': [
-        { value: '1080p_60', label: '1080p 60fps' },
-        { value: '1080p_30', label: '1080p 30fps' },
-        { value: '720p_60', label: '720p 60fps' },
-        { value: '720p_30', label: '720p 30fps' },
-        { value: '2k_60', label: '2k 60fps' },
-        { value: '2k_30', label: '2k 30fps' },
-    ]
-};
 
 interface ExportDialogProps {
   children: React.ReactNode;
@@ -44,7 +27,6 @@ interface ExportDialogProps {
 export function ExportDialog({ children, editorState }: ExportDialogProps) {
   const { toast } = useToast();
   const [isExporting, setIsExporting] = useState(false);
-  const [quality, setQuality] = useState('1080p_30');
   const isVideo = editorState?.mediaType?.startsWith('video/');
 
   const applyTransformationsToCanvas = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, mediaElement: HTMLImageElement | HTMLVideoElement) => {
@@ -87,15 +69,13 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
 
         let downloadUrl: string;
         const fileExtension = isVideo ? 'mp4' : (editorState.mediaType?.split('/')[1] || 'png');
-        const fileName = `visioforge-export-${Date.now()}${isVideo ? `-${quality}` : ''}.${fileExtension}`;
+        const fileName = `visioforge-export-${Date.now()}.${fileExtension}`;
 
         if (isVideo) {
-             // Full video rendering with applied effects in the browser is very complex
-             // and usually requires a server-side process with tools like FFMPEG.
-             // We will simulate the export by downloading the original file but with the correct name.
-             console.warn("Exportação de vídeo com efeitos é uma simulação. Baixando o arquivo original.");
+             // Full video rendering is a complex server-side task.
+             // We are just downloading the original file.
              downloadUrl = editorState.mediaUrl;
-             await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate render time
+             await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate work
         } else {
             const img = new Image();
             img.crossOrigin = "anonymous";
@@ -134,7 +114,7 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
           <DialogTitle>Exportar Mídia</DialogTitle>
           {isVideo ? (
             <DialogDescription>
-              Escolha o formato e as configurações desejadas para a exportação. As edições serão aplicadas.
+              Confirme para baixar o arquivo de vídeo original.
             </DialogDescription>
           ) : (
              <DialogDescription>
@@ -143,26 +123,18 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
           )}
         </DialogHeader>
         {isVideo && (
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="format" className="text-right">
-                Qualidade
-              </Label>
-              <Select value={quality} onValueChange={setQuality}>
-                <SelectTrigger id="format" className="col-span-3">
-                  <SelectValue placeholder="Selecione um formato" />
-                </SelectTrigger>
-                <SelectContent>
-                  {exportOptions.video.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+           <Alert>
+              <Terminal className="h-4 w-4" />
+              <AlertTitle>Funcionalidade Avançada</AlertTitle>
+              <AlertDescription>
+                A renderização de vídeo com efeitos aplicados é um recurso complexo. No momento, a exportação baixará o arquivo de vídeo original, sem as edições.
+              </AlertDescription>
+            </Alert>
         )}
         <DialogFooter>
           <Button onClick={handleExport} disabled={isExporting}>
             {isExporting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Iniciar Exportação
+            {isVideo ? "Baixar Original" : "Iniciar Exportação"}
           </Button>
         </DialogFooter>
       </DialogContent>
