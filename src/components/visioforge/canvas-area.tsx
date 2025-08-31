@@ -33,8 +33,9 @@ export function CanvasArea({
 
   useEffect(() => {
     if (videoRef.current) {
-        // Gain is a percentage, volume is 0-1
-        videoRef.current.volume = gain / 100;
+        // Gain is a percentage (0-200), volume must be between 0 and 1.
+        // We cap the volume at 1 to prevent errors.
+        videoRef.current.volume = Math.min(gain / 100, 1);
     }
   }, [gain, mediaUrl]);
 
