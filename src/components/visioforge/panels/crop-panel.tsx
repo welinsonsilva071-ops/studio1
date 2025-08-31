@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -6,10 +7,31 @@ import { Label } from "@/components/ui/label";
 import { RotateCcw, RotateCw, FlipHorizontal, FlipVertical, Scissors } from 'lucide-react';
 import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
+import { Transformations } from "../editor";
 
-export function CropPanel() {
+interface CropPanelProps {
+    transformations: Transformations;
+    setTransformations: (transformations: Transformations) => void;
+}
+
+export function CropPanel({ transformations, setTransformations }: CropPanelProps) {
     const [trimStart, setTrimStart] = useState(0);
     const [trimEnd, setTrimEnd] = useState(100);
+
+    const handleRotate = (degree: number) => {
+        setTransformations({
+            ...transformations,
+            rotate: (transformations.rotate + degree + 360) % 360,
+        });
+    };
+
+    const handleFlip = (axis: 'x' | 'y') => {
+        if (axis === 'x') {
+            setTransformations({ ...transformations, scaleX: transformations.scaleX * -1 });
+        } else {
+            setTransformations({ ...transformations, scaleY: transformations.scaleY * -1 });
+        }
+    };
 
     return (
         <Card className="border-0 shadow-none rounded-none">
@@ -21,10 +43,10 @@ export function CropPanel() {
                 <div className="space-y-4">
                     <Label>Girar e Virar</Label>
                     <div className="grid grid-cols-4 gap-2">
-                        <Button variant="outline" size="icon" aria-label="Girar 90° anti-horário"><RotateCcw /></Button>
-                        <Button variant="outline" size="icon" aria-label="Girar 90° horário"><RotateCw /></Button>
-                        <Button variant="outline" size="icon" aria-label="Virar Horizontalmente"><FlipHorizontal /></Button>
-                        <Button variant="outline" size="icon" aria-label="Virar Verticalmente"><FlipVertical /></Button>
+                        <Button variant="outline" size="icon" aria-label="Girar 90° anti-horário" onClick={() => handleRotate(-90)}><RotateCcw /></Button>
+                        <Button variant="outline" size="icon" aria-label="Girar 90° horário" onClick={() => handleRotate(90)}><RotateCw /></Button>
+                        <Button variant="outline" size="icon" aria-label="Virar Horizontalmente" onClick={() => handleFlip('x')}><FlipHorizontal /></Button>
+                        <Button variant="outline" size="icon" aria-label="Virar Verticalmente" onClick={() => handleFlip('y')}><FlipVertical /></Button>
                     </div>
                 </div>
 

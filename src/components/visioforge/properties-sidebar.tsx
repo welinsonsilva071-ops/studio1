@@ -1,6 +1,7 @@
+
 "use client";
 
-import type { Tool } from "./editor";
+import type { Tool, Transformations } from "./editor";
 import type { Adjustments } from "./panels/adjustments-panel";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AdjustmentsPanel } from "./panels/adjustments-panel";
@@ -22,6 +23,8 @@ interface PropertiesSidebarProps {
   setFilterClass: (className: string) => void;
   adjustments: Adjustments;
   setAdjustments: (adjustments: Adjustments) => void;
+  transformations: Transformations;
+  setTransformations: (transformations: Transformations) => void;
 }
 
 export function PropertiesSidebar(props: PropertiesSidebarProps) {
@@ -40,7 +43,7 @@ export function PropertiesSidebar(props: PropertiesSidebarProps) {
       case "ai":
         return <AiPanel {...props} />;
       case "crop":
-        return <CropPanel />;
+        return <CropPanel transformations={props.transformations} setTransformations={props.setTransformations} />;
       default:
         return null;
     }

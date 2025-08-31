@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -5,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import React, { useRef } from 'react';
+import { Transformations } from "./editor";
 
 interface CanvasAreaProps {
   mediaUrl: string;
@@ -17,6 +19,7 @@ interface CanvasAreaProps {
     contrast: number;
     saturate: number;
   };
+  transformations: Transformations;
 }
 
 export function CanvasArea({
@@ -26,12 +29,15 @@ export function CanvasArea({
   loadingMessage,
   filterClass,
   adjustments,
+  transformations,
 }: CanvasAreaProps) {
   const { brightness, contrast, saturate } = adjustments;
+  const { rotate, scaleX, scaleY } = transformations;
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const mediaStyle = {
     filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturate}%)`,
+    transform: `rotate(${rotate}deg) scaleX(${scaleX}) scaleY(${scaleY})`,
   };
   
   const handleMediaClick = () => {
@@ -48,7 +54,6 @@ export function CanvasArea({
     <Card className="relative w-full aspect-video overflow-hidden shadow-2xl bg-card/50 border-2 border-primary/20 p-2 rounded-2xl">
       <div 
         className={cn("relative w-full h-full rounded-lg overflow-hidden cursor-pointer", filterClass)} 
-        style={mediaStyle}
         onClick={handleMediaClick}
       >
         {mediaType.startsWith('image/') && (
@@ -56,7 +61,8 @@ export function CanvasArea({
             src={mediaUrl}
             alt="Editing canvas"
             fill
-            className="object-contain"
+            className="object-contain transition-transform duration-300"
+            style={mediaStyle}
             data-ai-hint="photo video"
           />
         )}
@@ -66,7 +72,8 @@ export function CanvasArea({
             src={mediaUrl}
             loop
             muted
-            className="w-full h-full object-contain"
+            className="w-full h-full object-contain transition-transform duration-300"
+            style={mediaStyle}
           />
         )}
       </div>

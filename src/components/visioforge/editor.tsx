@@ -11,6 +11,12 @@ import { Button } from '../ui/button';
 
 export type Tool = 'adjust' | 'filters' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio';
 
+export interface Transformations {
+    rotate: number;
+    scaleX: number;
+    scaleY: number;
+}
+
 export function Editor() {
     const [selectedTool, setSelectedTool] = useState<Tool>('adjust');
     const [mediaUrl, setMediaUrl] = useState<string | null>(null);
@@ -19,13 +25,22 @@ export function Editor() {
     const [loadingMessage, setLoadingMessage] = useState('A IA está pensando...');
     const [filterClass, setFilterClass] = useState('');
     const [adjustments, setAdjustments] = useState({ brightness: 100, contrast: 100, saturate: 100 });
+    const [transformations, setTransformations] = useState<Transformations>({ rotate: 0, scaleX: 1, scaleY: 1 });
     const [mediaKey, setMediaKey] = useState(Date.now());
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const resetEditorState = () => {
+        setAdjustments({ brightness: 100, contrast: 100, saturate: 100 });
+        setFilterClass('');
+        setTransformations({ rotate: 0, scaleX: 1, scaleY: 1 });
+        setSelectedTool('adjust');
+    }
 
     const handleSetMedia = (url: string, type: string) => {
         setMediaUrl(url);
         setMediaType(type);
         setMediaKey(Date.now()); // Force re-render of media component
+        resetEditorState();
     }
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,6 +79,7 @@ export function Editor() {
                             loadingMessage={loadingMessage}
                             filterClass={filterClass}
                             adjustments={adjustments}
+                            transformations={transformations}
                         />
                         <div className="w-full flex-grow-0">
                             <PropertiesSidebar
@@ -76,10 +92,12 @@ export function Editor() {
                                 setFilterClass={setFilterClass}
                                 adjustments={adjustments}
                                 setAdjustments={setAdjustments}
+                                transformations={transformations}
+                                setTransformations={setTransformations}
                             />
                         </div>
                         <div className="w-full flex-shrink-0">
-                             <MainToolbar selectedTool={selectedTool} setSelectedTool={setSelectedTool} />
+                             <MainToolbar selectedTool={selectedTool} setSelectedTool={setSelectedTool} mediaType={mediaType} />
                         </div>
                     </>
                 ) : (

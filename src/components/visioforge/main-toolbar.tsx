@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Tool } from "./editor";
@@ -5,27 +6,33 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { Icons } from "./icons";
+import React from 'react';
 
 interface MainToolbarProps {
   selectedTool: Tool;
   setSelectedTool: (tool: Tool) => void;
+  mediaType: string | null;
 }
 
-const tools: { name: Tool; icon: React.FC<React.SVGProps<SVGSVGElement>>; label: string }[] = [
-    { name: 'crop', icon: Icons.crop, label: 'Cortar e Girar' },
-    { name: 'adjust', icon: Icons.adjust, label: 'Ajustes' },
-    { name: 'filters', icon: Icons.filters, label: 'Filtros' },
-    { name: 'text', icon: Icons.text, label: 'Texto' },
-    { name: 'stickers', icon: Icons.stickers, label: 'Adesivos' },
-    { name: 'audio', icon: Icons.audio, label: 'Áudio' },
-    { name: 'ai', icon: Icons.ai, label: 'Magia de IA' },
+const allTools: { name: Tool; icon: React.FC<React.SVGProps<SVGSVGElement>>; label: string; videoOnly: boolean }[] = [
+    { name: 'crop', icon: Icons.crop, label: 'Cortar e Girar', videoOnly: false },
+    { name: 'adjust', icon: Icons.adjust, label: 'Ajustes', videoOnly: false },
+    { name: 'filters', icon: Icons.filters, label: 'Filtros', videoOnly: false },
+    { name: 'text', icon: Icons.text, label: 'Texto', videoOnly: false },
+    { name: 'stickers', icon: Icons.stickers, label: 'Adesivos', videoOnly: false },
+    { name: 'audio', icon: Icons.audio, label: 'Áudio', videoOnly: true },
+    { name: 'ai', icon: Icons.ai, label: 'Magia de IA', videoOnly: false },
 ];
 
-export function MainToolbar({ selectedTool, setSelectedTool }: MainToolbarProps) {
+export function MainToolbar({ selectedTool, setSelectedTool, mediaType }: MainToolbarProps) {
+  const isVideo = mediaType?.startsWith('video/');
+
+  const availableTools = allTools.filter(tool => !tool.videoOnly || isVideo);
+
   return (
     <TooltipProvider>
       <nav className="flex items-center justify-center gap-2 p-2 border-t border-border bg-card rounded-t-lg">
-        {tools.map((tool) => (
+        {availableTools.map((tool) => (
           <Tooltip key={tool.name}>
             <TooltipTrigger asChild>
               <Button
