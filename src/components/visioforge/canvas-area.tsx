@@ -4,7 +4,7 @@
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { Loader2, PlayCircle } from "lucide-react";
+import { Loader2, PlayCircle, Volume2, VolumeX } from "lucide-react";
 import React, { useRef, useEffect, useState } from 'react';
 import { Transformations, Adjustments } from "./editor";
 
@@ -34,6 +34,8 @@ export function CanvasArea({
   const gainNodeRef = useRef<GainNode | null>(null);
   const sourceNodeRef = useRef<MediaElementAudioSourceNode | null>(null);
   const [isPaused, setIsPaused] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
+  const lastGainRef = useRef(gain);
 
   // Setup Web Audio API for gain control
   const setupAudioContext = () => {
@@ -64,13 +66,14 @@ export function CanvasArea({
   useEffect(() => {
     if (gainNodeRef.current) {
         // Gain is a value from 0 to 200, we map it to 0 to 2 for the audio node.
-        gainNodeRef.current.gain.setValueAtTime(gain / 100, audioContextRef.current?.currentTime ?? 0);
+        const currentGainValue = isMuted ? 0 : gain / 100;
+        gainNodeRef.current.gain.setValueAtTime(currentGainValue, audioContextRef.current?.currentTime ?? 0);
     } else if (videoRef.current) {
         // Fallback if Web Audio API failed or hasn't been initialized
         // HTMLMediaElement.volume is capped between 0 and 1.
-        videoRef.current.volume = Math.min(gain / 100, 1);
+        videoRef.current.volume = isMuted ? 0 : Math.min(gain / 100, 1);
     }
-  }, [gain]);
+  }, [gain, isMuted]);
 
   const togglePlayPause = () => {
     if (videoRef.current) {
@@ -112,6 +115,10 @@ export function CanvasArea({
     }
   }, [mediaUrl]);
 
+  const toggleMute = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent toggling play/pause
+    setIsMuted(current => !current);
+  }
 
   const mediaStyle = {
     filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturate}%)`,
@@ -163,10 +170,19 @@ export function CanvasArea({
                 disableRemotePlayback
             />
             )}
-             {mediaType.startsWith('video/') && isPaused && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/30 pointer-events-none">
-                <PlayCircle className="h-20 w-20 text-white/70" />
-              </div>
+            {mediaType.startsWith('video/') && (
+              <>
+                {isPaused && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/30 pointer-events-none">
+                    <PlayCircle className="h-20 w-20 text-white/70" />
+                  </div>
+                )}
+                <div className="absolute bottom-2 left-2 z-10">
+                  <button onClick={toggleMute} className="p-2 rounded-full bg-black/50 text-white hover:bg-black/75 transition-colors">
+                    {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+                  </button>
+                </div>
+              </>
             )}
         </div>
       {isLoading && (
