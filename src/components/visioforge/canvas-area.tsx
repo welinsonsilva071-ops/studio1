@@ -56,7 +56,7 @@ export function CanvasArea({
             src={mediaUrl}
             alt="Editing canvas"
             fill
-            className="object-cover"
+            className="object-contain"
             data-ai-hint="photo video"
           />
         )}
@@ -66,7 +66,7 @@ export function CanvasArea({
             src={mediaUrl}
             loop
             muted
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
           />
         )}
       </div>
