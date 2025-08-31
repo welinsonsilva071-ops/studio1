@@ -90,6 +90,21 @@ export function Editor() {
             console.error("Failed to save state to localStorage", error);
         }
     }, [editorState, isRestoredSession]);
+
+    useEffect(() => {
+        const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+            if (editorState.mediaUrl) {
+                event.preventDefault();
+                event.returnValue = 'Você tem certeza que quer sair? Suas alterações não salvas serão perdidas.';
+            }
+        };
+
+        window.addEventListener('beforeunload', handleBeforeUnload);
+
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
+    }, [editorState.mediaUrl]);
     
     const updateEditorState = (updates: Partial<EditorState>) => {
         setEditorState(prevState => ({ ...prevState, ...updates }));
