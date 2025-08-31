@@ -36,7 +36,7 @@ export function CanvasArea({
         // Gain is a percentage, volume is 0-1
         videoRef.current.volume = gain / 100;
     }
-  }, [gain, videoRef]);
+  }, [gain, mediaUrl]);
 
 
   const mediaStyle = {
@@ -87,9 +87,11 @@ export function CanvasArea({
             {mediaType.startsWith('video/') && (
             <video
                 ref={videoRef}
+                key={mediaUrl}
                 src={mediaUrl}
                 loop
                 controls
+                autoPlay
                 className="w-full h-full object-contain transition-transform duration-300"
                 style={mediaStyle}
             />
