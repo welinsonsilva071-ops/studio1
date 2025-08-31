@@ -168,12 +168,12 @@ export function Editor() {
                     
                     {/* Bottom Toolbar */}
                     <div className="bg-background border-t">
-                        <div className="flex justify-center items-center p-2 gap-2 overflow-x-auto">
+                        <div className="flex justify-start md:justify-center items-center p-2 gap-2 overflow-x-auto">
                             {availableTools.map(tool => (
                                 <Button 
                                     key={tool.name} 
                                     variant={selectedTool === tool.name ? "secondary" : "ghost"}
-                                    className="flex flex-col items-center justify-center h-16 w-16 gap-1"
+                                    className="flex flex-col items-center justify-center h-16 w-16 gap-1 flex-shrink-0"
                                     onClick={() => handleToolSelect(tool.name)}
                                 >
                                     <tool.icon className="w-6 h-6" />
