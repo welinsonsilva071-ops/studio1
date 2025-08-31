@@ -34,7 +34,7 @@ export function PropertiesSidebar(props: PropertiesSidebarProps) {
       case "ai":
         return <AiPanel {...props} />;
       case "crop":
-        return <div className="p-4"><p className="text-muted-foreground">Crop & Rotate controls would be here.</p></div>;
+        return <div className="p-4"><p className="text-muted-foreground">Os controles de Cortar e Girar estariam aqui.</p></div>;
       default:
         return null;
     }

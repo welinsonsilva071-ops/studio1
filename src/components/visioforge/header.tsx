@@ -14,7 +14,7 @@ export function Header() {
       <ExportDialog>
         <Button>
           <Icons.export className="mr-2" />
-          Export
+          Exportar
         </Button>
       </ExportDialog>
     </header>

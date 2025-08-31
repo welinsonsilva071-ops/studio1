@@ -10,19 +10,19 @@ export function TextPanel() {
   return (
     <Card className="border-0 shadow-none rounded-none">
       <CardHeader>
-        <CardTitle>Text & Captions</CardTitle>
-        <CardDescription>Add and style text on your media.</CardDescription>
+        <CardTitle>Texto e Legendas</CardTitle>
+        <CardDescription>Adicione e estilize texto em sua mídia.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-            <Label htmlFor="text-input">Text</Label>
-            <Input id="text-input" placeholder="Enter your text" />
+            <Label htmlFor="text-input">Texto</Label>
+            <Input id="text-input" placeholder="Digite seu texto" />
         </div>
         <div className="space-y-2">
-            <Label htmlFor="font-select">Font</Label>
+            <Label htmlFor="font-select">Fonte</Label>
              <Select defaultValue="inter">
               <SelectTrigger id="font-select">
-                <SelectValue placeholder="Select a font" />
+                <SelectValue placeholder="Selecione uma fonte" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="inter">Inter</SelectItem>
@@ -33,20 +33,20 @@ export function TextPanel() {
             </Select>
         </div>
         <div className="space-y-2">
-            <Label htmlFor="animation-select">Animation</Label>
+            <Label htmlFor="animation-select">Animação</Label>
              <Select defaultValue="none">
               <SelectTrigger id="animation-select">
-                <SelectValue placeholder="Select an animation" />
+                <SelectValue placeholder="Selecione uma animação" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">None</SelectItem>
-                <SelectItem value="fade-in">Fade In</SelectItem>
-                <SelectItem value="slide-up">Slide Up</SelectItem>
-                <SelectItem value="pulse">Pulse</SelectItem>
+                <SelectItem value="none">Nenhuma</SelectItem>
+                <SelectItem value="fade-in">Aparecer</SelectItem>
+                <SelectItem value="slide-up">Deslizar para Cima</SelectItem>
+                <SelectItem value="pulse">Pulsar</SelectItem>
               </SelectContent>
             </Select>
         </div>
-        <Button className="w-full">Add Text</Button>
+        <Button className="w-full">Adicionar Texto</Button>
       </CardContent>
     </Card>
   );

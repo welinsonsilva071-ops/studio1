@@ -23,12 +23,12 @@ export function AdjustmentsPanel({ adjustments, setAdjustments }: AdjustmentsPan
     return (
         <Card className="border-0 shadow-none rounded-none">
             <CardHeader>
-                <CardTitle>Adjustments</CardTitle>
+                <CardTitle>Ajustes</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
                 <div className="space-y-2">
                     <div className="flex justify-between items-center">
-                        <Label htmlFor="brightness">Brightness</Label>
+                        <Label htmlFor="brightness">Brilho</Label>
                         <span className="text-sm text-muted-foreground">{adjustments.brightness}%</span>
                     </div>
                     <Slider
@@ -42,7 +42,7 @@ export function AdjustmentsPanel({ adjustments, setAdjustments }: AdjustmentsPan
                 </div>
                 <div className="space-y-2">
                     <div className="flex justify-between items-center">
-                        <Label htmlFor="contrast">Contrast</Label>
+                        <Label htmlFor="contrast">Contraste</Label>
                         <span className="text-sm text-muted-foreground">{adjustments.contrast}%</span>
                     </div>
                     <Slider
@@ -56,7 +56,7 @@ export function AdjustmentsPanel({ adjustments, setAdjustments }: AdjustmentsPan
                 </div>
                  <div className="space-y-2">
                     <div className="flex justify-between items-center">
-                        <Label htmlFor="saturate">Saturation</Label>
+                        <Label htmlFor="saturate">Saturação</Label>
                         <span className="text-sm text-muted-foreground">{adjustments.saturate}%</span>
                     </div>
                     <Slider

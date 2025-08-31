@@ -12,12 +12,12 @@ interface MainToolbarProps {
 }
 
 const tools: { name: Tool; icon: React.FC<React.SVGProps<SVGSVGElement>>; label: string }[] = [
-    { name: 'crop', icon: Icons.crop, label: 'Crop & Rotate' },
-    { name: 'adjust', icon: Icons.adjust, label: 'Adjustments' },
-    { name: 'filters', icon: Icons.filters, label: 'Filters' },
-    { name: 'text', icon: Icons.text, label: 'Text' },
-    { name: 'stickers', icon: Icons.stickers, label: 'Stickers' },
-    { name: 'ai', icon: Icons.ai, label: 'AI Magic' },
+    { name: 'crop', icon: Icons.crop, label: 'Cortar e Girar' },
+    { name: 'adjust', icon: Icons.adjust, label: 'Ajustes' },
+    { name: 'filters', icon: Icons.filters, label: 'Filtros' },
+    { name: 'text', icon: Icons.text, label: 'Texto' },
+    { name: 'stickers', icon: Icons.stickers, label: 'Adesivos' },
+    { name: 'ai', icon: Icons.ai, label: 'Magia de IA' },
 ];
 
 export function MainToolbar({ selectedTool, setSelectedTool }: MainToolbarProps) {

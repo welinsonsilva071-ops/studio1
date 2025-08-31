@@ -12,7 +12,7 @@ export function Editor() {
     const [selectedTool, setSelectedTool] = useState<Tool>('adjust');
     const [imageUrl, setImageUrl] = useState<string>('https://picsum.photos/1280/720');
     const [isLoading, setIsLoading] = useState(false);
-    const [loadingMessage, setLoadingMessage] = useState('AI is thinking...');
+    const [loadingMessage, setLoadingMessage] = useState('A IA está pensando...');
     const [filterClass, setFilterClass] = useState('');
     const [adjustments, setAdjustments] = useState({ brightness: 100, contrast: 100, saturate: 100 });
     const [imageKey, setImageKey] = useState(Date.now());

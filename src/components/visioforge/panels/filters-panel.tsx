@@ -10,16 +10,16 @@ interface FiltersPanelProps {
 }
 
 const filters = [
-  { name: 'None', className: '' },
-  { name: 'Grayscale', className: 'grayscale' },
-  { name: 'Sepia', className: 'sepia' },
-  { name: 'Invert', className: 'invert' },
+  { name: 'Nenhum', className: '' },
+  { name: 'Escala de Cinza', className: 'grayscale' },
+  { name: 'Sépia', className: 'sepia' },
+  { name: 'Inverter', className: 'invert' },
   { name: 'Vintage', className: 'sepia grayscale-[0.5] contrast-[1.2] brightness-[0.9]' },
   { name: 'Lomo', className: 'saturate-150 contrast-125' },
 ];
 
 export function FiltersPanel({ setFilterClass }: FiltersPanelProps) {
-  const [activeFilter, setActiveFilter] = useState('None');
+  const [activeFilter, setActiveFilter] = useState('Nenhum');
   
   const applyFilter = (filter: typeof filters[0]) => {
     setFilterClass(filter.className);
@@ -29,7 +29,7 @@ export function FiltersPanel({ setFilterClass }: FiltersPanelProps) {
   return (
     <Card className="border-0 shadow-none rounded-none">
       <CardHeader>
-        <CardTitle>Filters</CardTitle>
+        <CardTitle>Filtros</CardTitle>
       </CardHeader>
       <CardContent className="grid grid-cols-2 gap-4">
         {filters.map((filter) => (

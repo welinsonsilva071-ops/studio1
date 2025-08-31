@@ -15,12 +15,12 @@ interface StickersPanelProps {
 }
 
 const stickerExamples: Record<string, string[]> = {
-    'Nature': ['leaves', 'mountains', 'trees', 'flowers'],
-    'Travel': ['airplane', 'passport', 'camera', 'landmark'],
-    'Food': ['pizza', 'sushi', 'coffee', 'ice cream'],
-    'Celebration': ['balloons', 'confetti', 'cake', 'gifts'],
-    'Animals': ['cat', 'dog', 'lion', 'bird'],
-    'default': ['smile', 'heart', 'star', 'thumbs up'],
+    'Natureza': ['folhas', 'montanhas', 'árvores', 'flores'],
+    'Viagem': ['avião', 'passaporte', 'câmera', 'ponto turístico'],
+    'Comida': ['pizza', 'sushi', 'café', 'sorvete'],
+    'Comemoração': ['balões', 'confete', 'bolo', 'presentes'],
+    'Animais': ['gato', 'cachorro', 'leão', 'pássaro'],
+    'padrão': ['sorriso', 'coração', 'estrela', 'joinha'],
 };
 
 export function StickersPanel({ imageUrl }: StickersPanelProps) {
@@ -38,15 +38,15 @@ export function StickersPanel({ imageUrl }: StickersPanelProps) {
                 setCategories(result.categories);
                 setSelectedCategory(result.categories[0]);
             } else {
-                toast({ title: 'No categories suggested.', description: 'Could not find relevant sticker categories.', variant: 'default' });
+                toast({ title: 'Nenhuma categoria sugerida.', description: 'Não foi possível encontrar categorias de adesivos relevantes.', variant: 'default' });
                 setCategories(Object.keys(stickerExamples));
-                setSelectedCategory('default');
+                setSelectedCategory('padrão');
             }
         } catch (error) {
-            console.error('Error suggesting sticker categories:', error);
-            toast({ title: 'Error', description: 'Failed to suggest sticker categories.', variant: 'destructive' });
+            console.error('Erro ao sugerir categorias de adesivos:', error);
+            toast({ title: 'Erro', description: 'Falha ao sugerir categorias de adesivos.', variant: 'destructive' });
             setCategories(Object.keys(stickerExamples));
-            setSelectedCategory('default');
+            setSelectedCategory('padrão');
         } finally {
             setIsLoading(false);
         }
@@ -55,19 +55,19 @@ export function StickersPanel({ imageUrl }: StickersPanelProps) {
     const getStickersForCategory = (category: string | null) => {
         if (!category) return [];
         const key = Object.keys(stickerExamples).find(k => category.toLowerCase().includes(k.toLowerCase()));
-        return stickerExamples[key || 'default'];
+        return stickerExamples[key || 'padrão'];
     }
 
     return (
         <Card className="border-0 shadow-none rounded-none">
             <CardHeader>
-                <CardTitle>Stickers</CardTitle>
-                <CardDescription>Add fun stickers to your media.</CardDescription>
+                <CardTitle>Adesivos</CardTitle>
+                <CardDescription>Adicione adesivos divertidos à sua mídia.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 <Button onClick={handleSuggestCategories} disabled={isLoading} className="w-full">
                     {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    Suggest Stickers with AI
+                    Sugerir Adesivos com IA
                 </Button>
                 
                 {categories.length > 0 && (

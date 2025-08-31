@@ -21,12 +21,12 @@ export function AiPanel({ imageUrl, setImageUrl, setIsLoading, setLoadingMessage
 
     const handleObjectRemoval = async () => {
         if (!objectToRemove) {
-            toast({ title: 'Input required', description: 'Please describe the object to remove.', variant: 'destructive' });
+            toast({ title: 'Entrada necessária', description: 'Por favor, descreva o objeto a ser removido.', variant: 'destructive' });
             return;
         }
 
         setIsLoading(true);
-        setLoadingMessage('Removing object with AI...');
+        setLoadingMessage('Removendo objeto com IA...');
         try {
             const result = await removeUnwantedObjects({
                 mediaDataUri: imageUrl,
@@ -34,13 +34,13 @@ export function AiPanel({ imageUrl, setImageUrl, setIsLoading, setLoadingMessage
             });
             if (result.cleanedMediaDataUri) {
                 setImageUrl(result.cleanedMediaDataUri);
-                 toast({ title: 'Success', description: 'Object removed successfully.' });
+                 toast({ title: 'Sucesso', description: 'Objeto removido com sucesso.' });
             } else {
-                throw new Error('AI did not return a cleaned image.');
+                throw new Error('A IA não retornou uma imagem limpa.');
             }
         } catch (error) {
-            console.error('Error removing object:', error);
-            toast({ title: 'Error', description: 'Failed to remove object.', variant: 'destructive' });
+            console.error('Erro ao remover objeto:', error);
+            toast({ title: 'Erro', description: 'Falha ao remover o objeto.', variant: 'destructive' });
         } finally {
             setIsLoading(false);
             setObjectToRemove('');
@@ -50,23 +50,23 @@ export function AiPanel({ imageUrl, setImageUrl, setIsLoading, setLoadingMessage
     return (
         <Card className="border-0 shadow-none rounded-none">
             <CardHeader>
-                <CardTitle>AI Magic Tools</CardTitle>
-                <CardDescription>Use AI to enhance your media.</CardDescription>
+                <CardTitle>Ferramentas de Magia de IA</CardTitle>
+                <CardDescription>Use a IA para aprimorar sua mídia.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="p-4 border rounded-lg bg-secondary/50">
-                    <h3 className="font-semibold mb-2">Object Removal</h3>
+                    <h3 className="font-semibold mb-2">Remoção de Objetos</h3>
                     <div className="space-y-2">
-                        <Label htmlFor="object-description">Object to remove</Label>
+                        <Label htmlFor="object-description">Objeto a remover</Label>
                         <Input 
                             id="object-description" 
-                            placeholder="e.g., 'the person in the red shirt'" 
+                            placeholder="ex: 'a pessoa de camisa vermelha'" 
                             value={objectToRemove}
                             onChange={(e) => setObjectToRemove(e.target.value)}
                         />
                     </div>
                     <Button onClick={handleObjectRemoval} className="w-full mt-4">
-                        Remove Object
+                        Remover Objeto
                     </Button>
                 </div>
             </CardContent>
