@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { Transformations, Adjustments } from "./editor";
 
 interface CanvasAreaProps {
@@ -30,14 +30,64 @@ export function CanvasArea({
   const { brightness, contrast, saturate, blackPoint, vignette, gain } = adjustments;
   const { rotate, scaleX, scaleY } = transformations;
   const videoRef = useRef<HTMLVideoElement>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const gainNodeRef = useRef<GainNode | null>(null);
+  const sourceNodeRef = useRef<MediaElementAudioSourceNode | null>(null);
 
+  // Setup Web Audio API for gain control
   useEffect(() => {
-    if (videoRef.current) {
-        // Gain is a percentage (0-200), volume must be between 0 and 1.
-        // We cap the volume at 1 to prevent errors.
+    if (mediaType.startsWith('video/') && videoRef.current) {
+        const videoElement = videoRef.current;
+
+        // Ensure we only have one audio context and source
+        if (!audioContextRef.current) {
+            try {
+                const context = new (window.AudioContext || (window as any).webkitAudioContext)();
+                const gainNode = context.createGain();
+                
+                // Mute the video element itself, as we'll be routing its audio through the context
+                videoElement.muted = true;
+
+                const source = context.createMediaElementSource(videoElement);
+                source.connect(gainNode);
+                gainNode.connect(context.destination);
+
+                audioContextRef.current = context;
+                gainNodeRef.current = gainNode;
+                sourceNodeRef.current = source;
+
+            } catch (e) {
+                console.error("Web Audio API is not supported in this browser or could not be initialized.", e);
+                // Fallback for browsers that don't support it well.
+                videoElement.muted = false; 
+            }
+        }
+        
+        const handleInteraction = () => {
+            if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
+                audioContextRef.current.resume();
+            }
+        };
+
+        // Audio context needs a user interaction to start
+        videoElement.addEventListener('play', handleInteraction);
+
+        return () => {
+            videoElement.removeEventListener('play', handleInteraction);
+        };
+    }
+  }, [mediaUrl, mediaType]);
+  
+  // Apply gain changes
+  useEffect(() => {
+    if (gainNodeRef.current) {
+        // The gain value from the slider is 0-200. We convert it to a 0-2 range.
+        gainNodeRef.current.gain.value = gain / 100;
+    } else if (videoRef.current) {
+        // Fallback if Web Audio API failed
         videoRef.current.volume = Math.min(gain / 100, 1);
     }
-  }, [gain, mediaUrl]);
+  }, [gain]);
 
 
   const mediaStyle = {
@@ -54,10 +104,14 @@ export function CanvasArea({
   const handleMediaClick = () => {
     // With controls enabled, this might not be necessary, but we'll keep it for now.
     if (mediaType.startsWith('video/') && videoRef.current) {
-        if (videoRef.current.paused) {
-            videoRef.current.play().catch(e => console.error("Playback failed:", e));
+        const videoElement = videoRef.current;
+        if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
+          audioContextRef.current.resume();
+        }
+        if (videoElement.paused) {
+            videoElement.play().catch(e => console.error("Playback failed:", e));
         } else {
-            videoRef.current.pause();
+            videoElement.pause();
         }
     }
   };
@@ -93,6 +147,7 @@ export function CanvasArea({
                 loop
                 controls
                 autoPlay
+                crossOrigin="anonymous"
                 className="w-full h-full object-contain transition-transform duration-300"
                 style={mediaStyle}
             />
