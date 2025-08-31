@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -8,12 +9,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 export function TextPanel() {
   return (
-    <Card className="border-0 shadow-none rounded-none">
-      <CardHeader>
+    <Card className="border-0 shadow-none rounded-none bg-transparent">
+      <CardHeader className="px-4 pt-4 pb-2">
         <CardTitle>Texto e Legendas</CardTitle>
-        <CardDescription>Adicione e estilize texto em sua mídia.</CardDescription>
+        <CardDescription>Adicione e estilize texto.</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 p-4">
         <div className="space-y-2">
             <Label htmlFor="text-input">Texto</Label>
             <Input id="text-input" placeholder="Digite seu texto" />

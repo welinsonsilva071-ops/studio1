@@ -34,12 +34,12 @@ export function CropPanel({ transformations, setTransformations }: CropPanelProp
     };
 
     return (
-        <Card className="border-0 shadow-none rounded-none">
-            <CardHeader>
-                <CardTitle>Cortar, Aparar e Girar</CardTitle>
-                <CardDescription>Ajuste o enquadramento e a orientação da sua mídia.</CardDescription>
+        <Card className="border-0 shadow-none rounded-none bg-transparent">
+            <CardHeader className="px-4 pt-4 pb-2">
+                <CardTitle>Cortar e Girar</CardTitle>
+                <CardDescription>Ajuste o enquadramento e a orientação.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-6 p-4">
                 <div className="space-y-4">
                     <Label>Girar e Virar</Label>
                     <div className="grid grid-cols-4 gap-2">

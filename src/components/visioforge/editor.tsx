@@ -1,13 +1,13 @@
 
 "use client";
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { Header } from './header';
 import { CanvasArea } from './canvas-area';
-import { UploadCloud, Trash2, Edit } from 'lucide-react';
+import { UploadCloud } from 'lucide-react';
 import { Button } from '../ui/button';
-import { Card } from '../ui/card';
-import { BottomToolbar } from './bottom-toolbar';
+import { EditorSidebar } from './editor-sidebar';
+import { SidebarProvider } from '@/components/ui/sidebar';
 
 export type Tool = 'adjust' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio' | 'filters' | 'none';
 
@@ -102,20 +102,8 @@ export function Editor() {
     const renderContent = () => {
         if (editorState.mediaUrl && editorState.mediaType) {
             return (
-                 <div className="flex flex-col w-full h-full gap-4">
-                    <div className="w-full flex-1 flex items-center justify-center relative min-h-0">
-                       <CanvasArea
-                            key={`${editorState.mediaUrl}-${JSON.stringify(editorState.transformations)}`}
-                            mediaUrl={editorState.mediaUrl}
-                            mediaType={editorState.mediaType}
-                            isLoading={isLoading}
-                            loadingMessage={loadingMessage}
-                            filterClass={editorState.filterClass}
-                            adjustments={editorState.adjustments}
-                            transformations={editorState.transformations}
-                        />
-                    </div>
-                    <BottomToolbar
+                 <div className="flex w-full h-full">
+                    <EditorSidebar
                         mediaType={editorState.mediaType}
                         mediaUrl={editorState.mediaUrl}
                         setMedia={handleSetMedia}
@@ -127,41 +115,57 @@ export function Editor() {
                         setTransformations={(transformations) => updateEditorState({ transformations })}
                         setFilterClass={(filterClass) => updateEditorState({ filterClass })}
                     />
+                    <div className="w-full flex-1 flex items-center justify-center relative min-h-0 p-4 md:p-8 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background">
+                       <CanvasArea
+                            key={`${editorState.mediaUrl}-${JSON.stringify(editorState.transformations)}`}
+                            mediaUrl={editorState.mediaUrl}
+                            mediaType={editorState.mediaType}
+                            isLoading={isLoading}
+                            loadingMessage={loadingMessage}
+                            filterClass={editorState.filterClass}
+                            adjustments={editorState.adjustments}
+                            transformations={editorState.transformations}
+                        />
+                    </div>
                  </div>
             );
         }
 
         return (
-            <div className="flex-1 flex items-center justify-center">
-                 <div className="flex flex-col items-center justify-center gap-6 p-10 border-2 border-dashed border-primary/20 rounded-2xl text-center bg-card/50">
-                    <div className="rounded-full bg-primary/10 p-4">
-                        <UploadCloud className="h-12 w-12 text-primary" />
+            <main className="flex-1 flex flex-col p-4 md:p-8 overflow-hidden bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background">
+                <div className="flex-1 flex items-center justify-center">
+                     <div className="flex flex-col items-center justify-center gap-6 p-10 border-2 border-dashed border-primary/20 rounded-2xl text-center bg-card/50">
+                        <div className="rounded-full bg-primary/10 p-4">
+                            <UploadCloud className="h-12 w-12 text-primary" />
+                        </div>
+                        <h2 className="text-2xl font-bold">Comece seu Projeto</h2>
+                        <p className="text-muted-foreground max-w-sm">
+                            Arraste e solte um arquivo aqui ou clique no botão abaixo para carregar uma imagem ou vídeo e começar a editar.
+                        </p>
+                        <Button onClick={handleUploadClick} size="lg">
+                            Carregar Mídia
+                        </Button>
                     </div>
-                    <h2 className="text-2xl font-bold">Comece seu Projeto</h2>
-                    <p className="text-muted-foreground max-w-sm">
-                        Arraste e solte um arquivo aqui ou clique no botão abaixo para carregar uma imagem ou vídeo e começar a editar.
-                    </p>
-                    <Button onClick={handleUploadClick} size="lg">
-                        Carregar Mídia
-                    </Button>
                 </div>
-            </div>
+            </main>
         );
     }
 
     return (
-        <div className="flex flex-col h-screen bg-background text-foreground font-body">
-            <Header onUploadClick={handleUploadClick} editorState={editorState} />
-            <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                className="hidden"
-                accept="image/*,video/*"
-            />
-            <main className="flex-1 flex flex-col p-4 md:p-8 overflow-hidden bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background">
-                {renderContent()}
-            </main>
-        </div>
+        <SidebarProvider>
+            <div className="flex flex-col h-screen bg-background text-foreground font-body">
+                <Header onUploadClick={handleUploadClick} editorState={editorState} />
+                <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    className="hidden"
+                    accept="image/*,video/*"
+                />
+                <div className="flex flex-1 overflow-hidden">
+                    {renderContent()}
+                </div>
+            </div>
+        </SidebarProvider>
     );
 }

@@ -30,12 +30,12 @@ export function AdjustmentsPanel({ adjustments, setAdjustments }: AdjustmentsPan
     }
 
     return (
-        <Card className="border-0 shadow-none rounded-none">
-            <CardHeader className="flex flex-row items-center justify-between">
+        <Card className="border-0 shadow-none rounded-none bg-transparent">
+            <CardHeader className="flex flex-row items-center justify-between px-4 pt-4 pb-2">
                 <CardTitle>Ajustes</CardTitle>
                 <Button variant="ghost" size="sm" onClick={handleReset}>Redefinir</Button>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+            <CardContent className="grid grid-cols-1 gap-y-6 p-4">
                 <div className="space-y-2">
                     <div className="flex justify-between items-center">
                         <Label htmlFor="brightness">Brilho</Label>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -48,12 +49,12 @@ export function AiPanel({ mediaUrl, setMedia, setIsLoading, setLoadingMessage }:
     };
 
     return (
-        <Card className="border-0 shadow-none rounded-none">
-            <CardHeader>
-                <CardTitle>Ferramentas de Magia de IA</CardTitle>
+        <Card className="border-0 shadow-none rounded-none bg-transparent">
+            <CardHeader className="px-4 pt-4 pb-2">
+                <CardTitle>Magia de IA</CardTitle>
                 <CardDescription>Use a IA para aprimorar sua mídia.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-4">
                 <div className="p-4 border rounded-lg bg-secondary/50">
                     <h3 className="font-semibold mb-2">Remoção de Objetos</h3>
                     <div className="space-y-2">

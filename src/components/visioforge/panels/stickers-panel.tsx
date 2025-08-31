@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -59,12 +60,12 @@ export function StickersPanel({ mediaUrl }: StickersPanelProps) {
     }
 
     return (
-        <Card className="border-0 shadow-none rounded-none">
-            <CardHeader>
+        <Card className="border-0 shadow-none rounded-none bg-transparent">
+            <CardHeader className="px-4 pt-4 pb-2">
                 <CardTitle>Adesivos</CardTitle>
-                <CardDescription>Adicione adesivos divertidos à sua mídia.</CardDescription>
+                <CardDescription>Adicione adesivos divertidos.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-4">
                 <Button onClick={handleSuggestCategories} disabled={isLoading} className="w-full">
                     {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     Sugerir Adesivos com IA

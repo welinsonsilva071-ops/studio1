@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { extractAudio, removeNoise, addBackgroundAudio } from '@/ai/flows/audio-tools';
-import { Loader2, Upload, Trash2, Mic2, Volume2 } from 'lucide-react';
+import { Upload, Trash2, Mic2, Volume2 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import {
@@ -134,13 +134,13 @@ export function AudioPanel({ mediaUrl, mediaType, setMedia, setIsLoading, setLoa
     }, [extractedAudio]);
 
     return (
-        <Card className="border-0 shadow-none rounded-none">
+        <Card className="border-0 shadow-none rounded-none bg-transparent">
             <input type="file" ref={audioInputRef} onChange={handleAudioFileChange} className="hidden" accept="audio/*" />
-            <CardHeader>
-                <CardTitle>Ferramentas de Áudio</CardTitle>
-                <CardDescription>Extraia, limpe e adicione áudio à sua mídia.</CardDescription>
+            <CardHeader className="px-4 pt-4 pb-2">
+                <CardTitle>Áudio</CardTitle>
+                <CardDescription>Extraia, limpe e adicione áudio.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-4">
                  <div className="space-y-3 p-4 border rounded-lg bg-secondary/50">
                     <div className="flex justify-between items-center">
                         <Label htmlFor="gain" className="flex items-center gap-2"><Volume2 className="h-4 w-4" /> Ganho do Áudio Original</Label>
@@ -159,11 +159,11 @@ export function AudioPanel({ mediaUrl, mediaType, setMedia, setIsLoading, setLoa
                 <div className="grid grid-cols-2 gap-2">
                     <Button onClick={handleExtractAudio} disabled={!mediaType.startsWith('video/')} className="w-full">
                         <Mic2 className="mr-2 h-4 w-4" />
-                        Extrair Áudio
+                        Extrair
                     </Button>
                     <Button onClick={handleAddAudioClick} variant="outline" className="w-full">
                         <Upload className="mr-2 h-4 w-4" />
-                        Importar Áudio
+                        Importar
                     </Button>
                 </div>
 

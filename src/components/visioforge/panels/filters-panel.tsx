@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,11 +34,11 @@ export function FiltersPanel({ setFilterClass }: FiltersPanelProps) {
   };
 
   return (
-    <Card className="border-0 shadow-none rounded-none">
-      <CardHeader>
+    <Card className="border-0 shadow-none rounded-none bg-transparent">
+      <CardHeader className="px-4 pt-4 pb-2">
         <CardTitle>Filtros</CardTitle>
       </CardHeader>
-      <CardContent className="grid grid-cols-3 gap-4">
+      <CardContent className="grid grid-cols-3 gap-4 p-4">
         {filters.map((filter) => (
           <div
             key={filter.name}

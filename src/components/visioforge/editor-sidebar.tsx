@@ -2,11 +2,14 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+} from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import { ChevronDown, X } from "lucide-react";
 import type { Tool, Transformations, Adjustments } from "./editor";
 import { Icons } from "./icons";
 import { AdjustmentsPanel } from "./panels/adjustments-panel";
@@ -16,10 +19,9 @@ import { AiPanel } from "./panels/ai-panel";
 import { CropPanel } from "./panels/crop-panel";
 import { AudioPanel } from "./panels/audio-panel";
 import { FiltersPanel } from "./panels/filters-panel";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Card, CardContent } from '@/components/ui/card';
 
-interface BottomToolbarProps {
+interface EditorSidebarProps {
   mediaType: string;
   mediaUrl: string;
   setMedia: (url: string, type: string) => void;
@@ -42,14 +44,14 @@ const allTools: { name: Tool; icon: React.FC<React.SVGProps<SVGSVGElement>>; lab
     { name: 'ai', icon: Icons.ai, label: 'Magia de IA', videoOnly: false },
 ];
 
-export function BottomToolbar(props: BottomToolbarProps) {
-  const [selectedTool, setSelectedTool] = useState<Tool>('none');
+export function EditorSidebar(props: EditorSidebarProps) {
+  const [selectedTool, setSelectedTool] = useState<Tool>('adjust');
   const isVideo = props.mediaType?.startsWith('video/');
   const availableTools = allTools.filter(tool => !tool.videoOnly || isVideo);
 
   const handleToolSelect = (tool: Tool) => {
     setSelectedTool(currentTool => (currentTool === tool ? 'none' : tool));
-  }
+  };
   
   const renderPanel = () => {
     switch (selectedTool) {
@@ -72,49 +74,44 @@ export function BottomToolbar(props: BottomToolbarProps) {
     }
   };
 
-  const selectedToolLabel = allTools.find(t => t.name === selectedTool)?.label;
-
   return (
-    <TooltipProvider>
-      <Sheet open={selectedTool !== 'none'} onOpenChange={(isOpen) => !isOpen && setSelectedTool('none')}>
-        <div className="w-full bg-card border-t border-border p-2 shadow-lg-top">
-          <ScrollArea className="w-full" orientation="horizontal">
-            <div className="flex items-center justify-center gap-2 px-4">
-              {availableTools.map((tool) => (
-                <Tooltip key={tool.name}>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant={selectedTool === tool.name ? "secondary" : "ghost"}
-                      size="icon"
-                      className="h-16 w-16 rounded-lg flex flex-col items-center justify-center gap-1"
-                      onClick={() => handleToolSelect(tool.name)}
-                      aria-label={tool.label}
-                    >
-                      <tool.icon className="h-6 w-6" />
-                      <span className="text-xs">{tool.label}</span>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top">
-                    <p>{tool.label}</p>
-                  </TooltipContent>
-                </Tooltip>
-              ))}
-            </div>
-          </ScrollArea>
-        </div>
-
-        <SheetContent side="bottom" className="h-[60vh] flex flex-col rounded-t-lg">
-           <SheetHeader className="flex flex-row items-center justify-between border-b pb-4">
-             <SheetTitle className="text-lg">{selectedToolLabel}</SheetTitle>
-             <Button variant="ghost" size="icon" onClick={() => setSelectedTool('none')}>
-                <X className="h-5 w-5" />
-             </Button>
-           </SheetHeader>
-          <ScrollArea className="flex-1">
-            {renderPanel()}
-          </ScrollArea>
-        </SheetContent>
-      </Sheet>
-    </TooltipProvider>
+    <div className="flex h-full">
+      <Sidebar collapsible="icon" className="group-data-[collapsible=icon]:border-r">
+        <SidebarContent>
+          <SidebarMenu>
+            {availableTools.map((tool) => (
+              <SidebarMenuItem key={tool.name}>
+                <SidebarMenuButton
+                  isActive={selectedTool === tool.name}
+                  onClick={() => handleToolSelect(tool.name)}
+                  tooltip={{
+                    children: tool.label,
+                    className: 'translate-x-2'
+                  }}
+                  className="justify-center"
+                >
+                  <tool.icon className="size-5" />
+                  <span>{tool.label}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarContent>
+      </Sidebar>
+      <div 
+        className={cn(
+            "transition-all duration-300 ease-in-out",
+            selectedTool !== 'none' ? "w-80" : "w-0"
+        )}
+      >
+        {selectedTool !== 'none' && (
+             <Card className="h-full w-full border-l border-t-0 border-b-0 border-r-0 rounded-none overflow-y-auto">
+                <CardContent className="p-0">
+                     {renderPanel()}
+                </CardContent>
+             </Card>
+        )}
+      </div>
+    </div>
   );
 }
