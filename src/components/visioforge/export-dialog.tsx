@@ -13,9 +13,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Terminal } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { EditorState } from "./editor";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Label } from "../ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../ui/select";
 import { Switch } from "../ui/switch";
@@ -33,7 +32,7 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
   const isVideo = editorState?.mediaType?.startsWith('video/');
 
   const applyTransformationsToCanvas = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, mediaElement: HTMLImageElement | HTMLVideoElement) => {
-      const { adjustments, transformations, filterClass } = editorState!;
+      const { adjustments, transformations } = editorState!;
       const { width, height } = mediaElement instanceof HTMLVideoElement ? { width: mediaElement.videoWidth, height: mediaElement.videoHeight } : { width: mediaElement.width, height: mediaElement.height };
       
       canvas.width = width;
@@ -60,22 +59,21 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
     toast({ title: "Iniciando exportação...", description: "Isso pode levar alguns momentos." });
     
     try {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-            throw new Error('Não foi possível obter o contexto do canvas.');
-        }
-
         let downloadUrl: string;
         const fileExtension = isVideo ? 'mp4' : (editorState.mediaType?.split('/')[1] || 'png');
         const fileName = `visioforge-export-${Date.now()}.${fileExtension}`;
 
         if (isVideo) {
-             // Full video rendering is a complex server-side task.
-             // We are just downloading the original file for now, regardless of selection.
+             // A renderização de vídeo do lado do cliente com efeitos é muito complexa.
+             // Por enquanto, a exportação de vídeo baixará o arquivo original.
              downloadUrl = editorState.mediaUrl;
-             await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate work
+             await new Promise(resolve => setTimeout(resolve, 1000)); // Simular trabalho
         } else {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                throw new Error('Não foi possível obter o contexto do canvas.');
+            }
             const img = new Image();
             img.crossOrigin = "anonymous";
             await new Promise((resolve, reject) => {
