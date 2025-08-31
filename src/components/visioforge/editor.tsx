@@ -36,6 +36,16 @@ export interface EditorState {
     transformations: Transformations;
 }
 
+// Separate state for what gets stored in localStorage to avoid storage limit errors
+export interface SavedState {
+    mediaUrlPreview: string; // A smaller preview or placeholder
+    mediaType: string;
+    filterClass: string;
+    adjustments: Adjustments;
+    transformations: Transformations;
+}
+
+
 export function Editor() {
     const initialAdjustments: Adjustments = { 
         brightness: 100, 
@@ -55,7 +65,7 @@ export function Editor() {
         transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
     });
     
-    const [isRestoredSession, setIsRestoredSession] = useState(false);
+    const [restoredState, setRestoredState] = useState<SavedState | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [loadingMessage, setLoadingMessage] = useState('A IA está pensando...');
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -63,12 +73,11 @@ export function Editor() {
     // Load state from localStorage on mount
     useEffect(() => {
         try {
-            const savedState = localStorage.getItem('visioforge-editor-state');
-            if (savedState) {
-                const parsedState = JSON.parse(savedState);
-                if(parsedState.mediaUrl && parsedState.mediaType) {
-                    setEditorState(parsedState);
-                    setIsRestoredSession(true); // Flag that we have a restored session
+            const savedStateJSON = localStorage.getItem('visioforge-editor-state');
+            if (savedStateJSON) {
+                const savedState = JSON.parse(savedStateJSON);
+                if(savedState.mediaUrlPreview && savedState.mediaType) {
+                    setRestoredState(savedState);
                 }
             }
         } catch (error) {
@@ -80,19 +89,26 @@ export function Editor() {
     // Save state to localStorage whenever it changes
     useEffect(() => {
         try {
-            // Don't save if it's a restored session that hasn't been "confirmed" by the user
-            if (editorState.mediaUrl && !isRestoredSession) {
-                const stateToSave = JSON.stringify(editorState);
-                localStorage.setItem('visioforge-editor-state', stateToSave);
+            if (editorState.mediaUrl) {
+                // To avoid storage errors, only save a preview and the settings.
+                const stateToSave: SavedState = {
+                    mediaUrlPreview: editorState.mediaUrl.substring(0, 1000), // A small chunk for preview
+                    mediaType: editorState.mediaType!,
+                    filterClass: editorState.filterClass,
+                    adjustments: editorState.adjustments,
+                    transformations: editorState.transformations,
+                };
+                const stateToSaveJSON = JSON.stringify(stateToSave);
+                localStorage.setItem('visioforge-editor-state', stateToSaveJSON);
             }
         } catch (error) {
-            console.error("Failed to save state to localStorage", error);
+             console.error("Failed to save state to localStorage. State might be too large.", error);
         }
-    }, [editorState, isRestoredSession]);
+    }, [editorState]);
 
     useEffect(() => {
         const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-            if (editorState.mediaUrl && !isRestoredSession) {
+            if (editorState.mediaUrl) {
                 event.preventDefault();
                 event.returnValue = 'Você tem certeza que quer sair? Suas alterações não salvas serão perdidas.';
             }
@@ -103,7 +119,7 @@ export function Editor() {
         return () => {
             window.removeEventListener('beforeunload', handleBeforeUnload);
         };
-    }, [editorState.mediaUrl, isRestoredSession]);
+    }, [editorState.mediaUrl]);
     
     const updateEditorState = (updates: Partial<EditorState>) => {
         setEditorState(prevState => ({ ...prevState, ...updates }));
@@ -120,7 +136,7 @@ export function Editor() {
         setEditorState(newState);
         if (clearMedia) {
              localStorage.removeItem('visioforge-editor-state');
-             setIsRestoredSession(false);
+             setRestoredState(null);
         }
     };
 
@@ -133,7 +149,7 @@ export function Editor() {
             adjustments: initialAdjustments,
             transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
         });
-        setIsRestoredSession(false);
+        setRestoredState(null);
     }
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -152,28 +168,42 @@ export function Editor() {
     };
 
     const handleContinueEditing = () => {
-        setIsRestoredSession(false);
+        if (restoredState) {
+             alert("Para continuar, por favor, carregue o arquivo de mídia original novamente. Suas edições serão aplicadas automaticamente.");
+             handleUploadClick();
+        }
     }
+    
+    // When the file is re-uploaded, apply the saved settings
+    useEffect(() => {
+        if (editorState.mediaUrl && restoredState && editorState.mediaType === restoredState.mediaType) {
+            setEditorState(prevState => ({
+                ...prevState,
+                filterClass: restoredState.filterClass,
+                adjustments: restoredState.adjustments,
+                transformations: restoredState.transformations,
+            }));
+            setRestoredState(null); // Clear restored state after applying
+        }
+    }, [editorState.mediaUrl, restoredState, editorState.mediaType]);
+
 
     const handleStartNewProject = () => {
         resetEditorState(true);
     }
     
     const renderContent = () => {
-        if (isRestoredSession && editorState.mediaUrl) {
+        if (restoredState && !editorState.mediaUrl) {
             return (
                 <div className="flex-1 flex items-center justify-center">
                     <Card className="flex flex-col items-center justify-center gap-6 p-10 border-2 border-dashed border-primary/20 rounded-2xl text-center bg-card/50 max-w-lg">
                         <h2 className="text-2xl font-bold">Continuar de onde parou?</h2>
                         <p className="text-muted-foreground">
-                            Encontramos uma edição salva. Você gostaria de continuar ou iniciar um novo projeto?
+                            Encontramos uma edição salva. Carregue o arquivo original para continuar ou inicie um novo projeto.
                         </p>
-                        <Card className="relative w-48 h-48 rounded-lg overflow-hidden border">
-                            <Image src={editorState.mediaUrl} alt="Sessão anterior" fill className="object-cover" />
-                        </Card>
                         <div className='flex gap-4'>
                             <Button onClick={handleContinueEditing} size="lg">
-                                <Edit className="mr-2 h-4 w-4" /> Continuar Editando
+                                <Edit className="mr-2 h-4 w-4" /> Carregar e Continuar
                             </Button>
                             <Button onClick={handleStartNewProject} size="lg" variant="destructive">
                             <Trash2 className="mr-2 h-4 w-4" /> Novo Projeto
@@ -249,3 +279,5 @@ export function Editor() {
         </div>
     );
 }
+
+    
