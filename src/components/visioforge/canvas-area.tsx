@@ -36,71 +36,35 @@ export function CanvasArea({
   const [isPaused, setIsPaused] = useState(true);
 
   // Setup Web Audio API for gain control
-  useEffect(() => {
-    if (mediaType.startsWith('video/') && videoRef.current) {
+  const setupAudioContext = () => {
+    if (audioContextRef.current || !videoRef.current) return;
+    
+    try {
         const videoElement = videoRef.current;
-
-        const setupAudioContext = () => {
-            // Ensure we don't create multiple contexts
-            if (!audioContextRef.current) {
-                try {
-                    const context = new (window.AudioContext || (window as any).webkitAudioContext)();
-                    const gainNode = context.createGain();
-                    const source = context.createMediaElementSource(videoElement);
-                    source.connect(gainNode);
-                    gainNode.connect(context.destination);
-
-                    audioContextRef.current = context;
-                    gainNodeRef.current = gainNode;
-                    sourceNodeRef.current = source;
-                    
-                    // The video element must be muted to allow the AudioContext to control the volume.
-                    videoElement.muted = true;
-                } catch (e) {
-                    console.error("Web Audio API is not supported or could not be initialized.", e);
-                    videoElement.muted = false; 
-                }
-            }
-        };
+        const context = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const gainNode = context.createGain();
+        const source = context.createMediaElementSource(videoElement);
         
-        const handlePlay = () => {
-            if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
-                audioContextRef.current.resume();
-            }
-            if (!audioContextRef.current) {
-                setupAudioContext();
-            }
-            setIsPaused(false);
-        };
-        
-        const handlePause = () => {
-            setIsPaused(true);
-        };
+        source.connect(gainNode);
+        gainNode.connect(context.destination);
 
-        videoElement.addEventListener('play', handlePlay);
-        videoElement.addEventListener('pause', handlePause);
+        audioContextRef.current = context;
+        gainNodeRef.current = gainNode;
+        sourceNodeRef.current = source;
         
-        // Initial state check
-        if (!videoElement.paused) {
-          handlePlay();
-        }
-
-        return () => {
-            videoElement.removeEventListener('play', handlePlay);
-            videoElement.removeEventListener('pause', handlePause);
-            if(audioContextRef.current) {
-                audioContextRef.current.close().catch(e => console.error("Error closing AudioContext:", e));
-                audioContextRef.current = null;
-            }
-        };
+        videoElement.muted = true; // Mute the element so audio is only handled by Web Audio API
+        console.log("AudioContext setup complete.");
+    } catch (e) {
+        console.error("Web Audio API is not supported or could not be initialized.", e);
+        if (videoRef.current) videoRef.current.muted = false; 
     }
-  }, [mediaUrl, mediaType]);
+  };
   
   // Apply gain changes
   useEffect(() => {
     if (gainNodeRef.current) {
         // Gain is a value from 0 to 200, we map it to 0 to 2 for the audio node.
-        gainNodeRef.current.gain.value = gain / 100;
+        gainNodeRef.current.gain.setValueAtTime(gain / 100, audioContextRef.current?.currentTime ?? 0);
     } else if (videoRef.current) {
         // Fallback if Web Audio API failed or hasn't been initialized
         // HTMLMediaElement.volume is capped between 0 and 1.
@@ -111,12 +75,43 @@ export function CanvasArea({
   const togglePlayPause = () => {
     if (videoRef.current) {
       if (videoRef.current.paused) {
+        // First time playing? Set up audio context.
+        if (!audioContextRef.current) {
+            setupAudioContext();
+        }
+        // Resume audio context if it was suspended
+        if (audioContextRef.current?.state === 'suspended') {
+            audioContextRef.current.resume();
+        }
         videoRef.current.play();
+        setIsPaused(false);
       } else {
         videoRef.current.pause();
+        setIsPaused(true);
       }
     }
   };
+  
+   // Listen to play/pause events on the video element itself
+  useEffect(() => {
+    const videoElement = videoRef.current;
+    if (videoElement) {
+        const handlePlay = () => setIsPaused(false);
+        const handlePause = () => setIsPaused(true);
+
+        videoElement.addEventListener('play', handlePlay);
+        videoElement.addEventListener('pause', handlePause);
+        
+        // Initial state check
+        setIsPaused(videoElement.paused);
+        
+        return () => {
+            videoElement.removeEventListener('play', handlePlay);
+            videoElement.removeEventListener('pause', handlePause);
+        };
+    }
+  }, [mediaUrl]);
+
 
   const mediaStyle = {
     filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturate}%)`,
@@ -159,7 +154,7 @@ export function CanvasArea({
                 key={mediaUrl}
                 src={mediaUrl}
                 loop
-                autoPlay={false} // Start paused to allow user interaction first
+                playsInline // Important for mobile browsers
                 crossOrigin="anonymous"
                 className="w-full h-full object-contain transition-transform duration-300"
                 style={mediaStyle}
