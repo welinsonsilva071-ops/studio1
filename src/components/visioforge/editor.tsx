@@ -154,7 +154,7 @@ export function Editor() {
             return (
                  <div className="flex flex-col w-full h-full">
                     {/* Canvas Area */}
-                    <div className="flex-[1_1_50%] flex items-center justify-center relative min-h-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background p-4 md:p-8">
+                    <div className="flex-1 flex items-center justify-center relative min-h-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background p-4 md:p-8">
                        <CanvasArea
                             key={`${editorState.mediaUrl}-${JSON.stringify(editorState.transformations)}`}
                             mediaUrl={editorState.mediaUrl}
@@ -168,7 +168,7 @@ export function Editor() {
                     </div>
                     
                     {/* Bottom Area (Toolbar + Panel) */}
-                    <div className="flex-[1_1_50%] flex flex-col bg-background border-t">
+                    <div className="h-1/2 flex flex-col bg-background border-t-2 border-primary/20">
                         {/* Toolbar */}
                         <div className="flex justify-start md:justify-center items-center p-2 gap-2 overflow-x-auto">
                             {availableTools.map(tool => (
