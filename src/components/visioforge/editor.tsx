@@ -7,8 +7,7 @@ import { CanvasArea } from './canvas-area';
 import { UploadCloud, Trash2, Edit } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
-import Image from 'next/image';
-import { EditingSidebar } from './editing-sidebar';
+import { BottomToolbar } from './bottom-toolbar';
 
 export type Tool = 'adjust' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio' | 'filters' | 'none';
 
@@ -89,7 +88,7 @@ export function Editor() {
     // Save state to localStorage whenever it changes
     useEffect(() => {
         try {
-            if (editorState.mediaUrl) {
+            if (editorState.mediaUrl && editorState.mediaType) {
                 // To avoid storage errors, only save a preview and the settings.
                 const stateToSave: SavedState = {
                     mediaUrlPreview: editorState.mediaUrl.substring(0, 1000), // A small chunk for preview
@@ -228,19 +227,19 @@ export function Editor() {
                             adjustments={editorState.adjustments}
                             transformations={editorState.transformations}
                         />
-                         <EditingSidebar
-                            mediaType={editorState.mediaType}
-                            mediaUrl={editorState.mediaUrl}
-                            setMedia={handleSetMedia}
-                            setIsLoading={setIsLoading}
-                            setLoadingMessage={setLoadingMessage}
-                            adjustments={editorState.adjustments}
-                            setAdjustments={(adjustments) => updateEditorState({ adjustments })}
-                            transformations={editorState.transformations}
-                            setTransformations={(transformations) => updateEditorState({ transformations })}
-                            setFilterClass={(filterClass) => updateEditorState({ filterClass })}
-                         />
                     </div>
+                    <BottomToolbar
+                        mediaType={editorState.mediaType}
+                        mediaUrl={editorState.mediaUrl}
+                        setMedia={handleSetMedia}
+                        setIsLoading={setIsLoading}
+                        setLoadingMessage={setLoadingMessage}
+                        adjustments={editorState.adjustments}
+                        setAdjustments={(adjustments) => updateEditorState({ adjustments })}
+                        transformations={editorState.transformations}
+                        setTransformations={(transformations) => updateEditorState({ transformations })}
+                        setFilterClass={(filterClass) => updateEditorState({ filterClass })}
+                    />
                  </div>
             );
         }
@@ -273,11 +272,9 @@ export function Editor() {
                 className="hidden"
                 accept="image/*,video/*"
             />
-            <main className="flex-1 flex flex-col p-4 md:p-8 overflow-y-auto bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background">
+            <main className="flex-1 flex flex-col p-4 md:p-8 overflow-hidden bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background">
                 {renderContent()}
             </main>
         </div>
     );
 }
-
-    
