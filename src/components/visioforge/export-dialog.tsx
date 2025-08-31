@@ -13,10 +13,12 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, Terminal } from "lucide-react";
 import { EditorState } from "./editor";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal } from "lucide-react";
+import { Label } from "../ui/label";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../ui/select";
+import { Switch } from "../ui/switch";
 
 
 interface ExportDialogProps {
@@ -27,6 +29,7 @@ interface ExportDialogProps {
 export function ExportDialog({ children, editorState }: ExportDialogProps) {
   const { toast } = useToast();
   const [isExporting, setIsExporting] = useState(false);
+  const [downloadOriginal, setDownloadOriginal] = useState(false);
   const isVideo = editorState?.mediaType?.startsWith('video/');
 
   const applyTransformationsToCanvas = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, mediaElement: HTMLImageElement | HTMLVideoElement) => {
@@ -37,10 +40,6 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
       canvas.height = height;
 
       ctx.filter = `brightness(${adjustments.brightness}%) contrast(${adjustments.contrast}%) saturate(${adjustments.saturate}%)`;
-      
-      // The filterClass contains Tailwind classes, which we can't directly apply to canvas.
-      // This is a limitation. For a real app, we'd parse these or use a different filter system.
-      // We will skip applying `filterClass` directly for now.
       
       ctx.save();
       ctx.translate(width / 2, height / 2);
@@ -73,9 +72,9 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
 
         if (isVideo) {
              // Full video rendering is a complex server-side task.
-             // We are just downloading the original file.
+             // We are just downloading the original file for now, regardless of selection.
              downloadUrl = editorState.mediaUrl;
-             await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate work
+             await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate work
         } else {
             const img = new Image();
             img.crossOrigin = "anonymous";
@@ -109,32 +108,71 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Exportar Mídia</DialogTitle>
-          {isVideo ? (
-            <DialogDescription>
-              Confirme para baixar o arquivo de vídeo original.
-            </DialogDescription>
-          ) : (
-             <DialogDescription>
-              Sua imagem será exportada na maior resolução possível com todas as edições aplicadas.
-            </DialogDescription>
-          )}
+          <DialogDescription>
+            Escolha as configurações de exportação para sua mídia.
+          </DialogDescription>
         </DialogHeader>
-        {isVideo && (
-           <Alert>
-              <Terminal className="h-4 w-4" />
-              <AlertTitle>Funcionalidade Avançada</AlertTitle>
-              <AlertDescription>
-                A renderização de vídeo com efeitos aplicados é um recurso complexo. No momento, a exportação baixará o arquivo de vídeo original, sem as edições.
-              </AlertDescription>
-            </Alert>
+        
+        {isVideo ? (
+            <div className="space-y-4 py-2">
+                <div className="flex items-center space-x-2">
+                    <Switch id="download-original" checked={downloadOriginal} onCheckedChange={setDownloadOriginal} />
+                    <Label htmlFor="download-original">Baixar arquivo original</Label>
+                </div>
+
+                {!downloadOriginal && (
+                    <div className="space-y-4 p-4 border rounded-md bg-secondary/50">
+                        <div className="grid grid-cols-2 gap-4">
+                             <div className="space-y-2">
+                                <Label htmlFor="quality">Qualidade</Label>
+                                <Select defaultValue="1080p">
+                                    <SelectTrigger id="quality">
+                                        <SelectValue placeholder="Selecione" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="720p">720p (HD)</SelectItem>
+                                        <SelectItem value="1080p">1080p (Full HD)</SelectItem>
+                                        <SelectItem value="2k">2K</SelectItem>
+                                        <SelectItem value="4k">4K</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="fps">FPS</Label>
+                                <Select defaultValue="30">
+                                    <SelectTrigger id="fps">
+                                        <SelectValue placeholder="Selecione" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="30">30 fps</SelectItem>
+                                        <SelectItem value="60">60 fps</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                         <Alert variant="default" className="mt-4">
+                            <Terminal className="h-4 w-4" />
+                            <AlertTitle>Funcionalidade em Desenvolvimento</AlertTitle>
+                            <AlertDescription>
+                                A renderização de vídeo com novas qualidades é um recurso futuro. Por enquanto, a exportação baixará o arquivo de vídeo original.
+                            </AlertDescription>
+                        </Alert>
+                    </div>
+                )}
+            </div>
+        ) : (
+             <div className="py-4">
+                 <p className="text-sm text-muted-foreground">Sua imagem será exportada com todas as edições aplicadas na maior resolução possível.</p>
+             </div>
         )}
+        
         <DialogFooter>
-          <Button onClick={handleExport} disabled={isExporting}>
+          <Button onClick={handleExport} disabled={isExporting} className="w-full">
             {isExporting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isVideo ? "Baixar Original" : "Iniciar Exportação"}
+            {isExporting ? "Exportando..." : "Iniciar Exportação"}
           </Button>
         </DialogFooter>
       </DialogContent>
