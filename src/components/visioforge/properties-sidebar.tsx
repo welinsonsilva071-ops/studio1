@@ -48,11 +48,17 @@ export function PropertiesSidebar(props: PropertiesSidebarProps) {
         return null;
     }
   };
+  
+  const isAudioPanelVisible = props.mediaType?.startsWith('video/');
 
   return (
     <Card className="w-full border-x-0 border-b-0 rounded-t-lg border-border">
-      <ScrollArea className="h-full max-h-64 w-full">
-        {renderPanel()}
+      <ScrollArea className="h-full max-h-72 w-full">
+        {props.selectedTool === 'audio' && !isAudioPanelVisible ? (
+             <div className="p-4 text-center text-muted-foreground">
+                A ferramenta de áudio está disponível apenas para vídeos.
+              </div>
+        ) : renderPanel()}
       </ScrollArea>
     </Card>
   );

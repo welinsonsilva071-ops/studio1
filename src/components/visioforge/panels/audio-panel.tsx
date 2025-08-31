@@ -1,11 +1,20 @@
+
 "use client";
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { extractAudio, removeNoise, addBackgroundAudio } from '@/ai/flows/audio-tools';
-import { Loader2, Upload } from 'lucide-react';
+import { Loader2, Upload, Trash2, Mic2 } from 'lucide-react';
+import { Label } from '@/components/ui/label';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart"
+import { Bar, BarChart, XAxis, YAxis } from "recharts"
 
 interface AudioPanelProps {
     mediaUrl: string;
@@ -14,6 +23,13 @@ interface AudioPanelProps {
     setIsLoading: (isLoading: boolean) => void;
     setLoadingMessage: (message: string) => void;
 }
+
+const chartConfig = {
+  amplitude: {
+    label: "Amplitude",
+    color: "hsl(var(--primary))",
+  },
+} satisfies ChartConfig
 
 export function AudioPanel({ mediaUrl, mediaType, setMedia, setIsLoading, setLoadingMessage }: AudioPanelProps) {
     const { toast } = useToast();
@@ -68,29 +84,46 @@ export function AudioPanel({ mediaUrl, mediaType, setMedia, setIsLoading, setLoa
         const file = event.target.files?.[0];
         if (!file) return;
 
-        if (!mediaType.startsWith('video/')) {
-            toast({ title: 'Ação Inválida', description: 'Áudio externo só pode ser adicionado a vídeos.', variant: 'destructive' });
-            return;
-        }
-
         const reader = new FileReader();
         reader.onload = async (e) => {
             const audioDataUri = e.target?.result as string;
-            setIsLoading(true);
-            setLoadingMessage('Adicionando áudio ao vídeo...');
-            try {
-                const result = await addBackgroundAudio({ video: mediaUrl, audio: audioDataUri });
-                setMedia(result.videoWithAudio, mediaType);
-                toast({ title: 'Sucesso', description: 'Áudio adicionado com sucesso.' });
-            } catch (error) {
-                console.error('Erro ao adicionar áudio:', error);
-                toast({ title: 'Erro', description: 'Falha ao adicionar áudio.', variant: 'destructive' });
-            } finally {
-                setIsLoading(false);
-            }
+            setExtractedAudio(audioDataUri);
+            toast({ title: 'Sucesso', description: 'Áudio importado.' });
         };
         reader.readAsDataURL(file);
     };
+
+    const applyAudioToVideo = async () => {
+         if (!mediaType.startsWith('video/')) {
+            toast({ title: 'Ação Inválida', description: 'Áudio só pode ser adicionado a vídeos.', variant: 'destructive' });
+            return;
+        }
+        if (!extractedAudio) {
+            toast({ title: 'Sem Áudio', description: 'Nenhum áudio para aplicar.', variant: 'destructive' });
+            return;
+        }
+        setIsLoading(true);
+        setLoadingMessage('Adicionando áudio ao vídeo...');
+        try {
+            const result = await addBackgroundAudio({ video: mediaUrl, audio: extractedAudio });
+            setMedia(result.videoWithAudio, mediaType);
+            toast({ title: 'Sucesso', description: 'Áudio adicionado com sucesso.' });
+        } catch (error) {
+            console.error('Erro ao adicionar áudio:', error);
+            toast({ title: 'Erro', description: 'Falha ao adicionar áudio.', variant: 'destructive' });
+        } finally {
+            setIsLoading(false);
+        }
+    }
+    
+    const waveformData = useMemo(() => {
+        if (!extractedAudio) return [];
+        // Simulate waveform data
+        return Array.from({ length: 50 }, () => ({
+            time: "0",
+            amplitude: Math.random() * 80 + 10,
+        }));
+    }, [extractedAudio]);
 
     return (
         <Card className="border-0 shadow-none rounded-none">
@@ -100,21 +133,43 @@ export function AudioPanel({ mediaUrl, mediaType, setMedia, setIsLoading, setLoa
                 <CardDescription>Extraia, limpe e adicione áudio à sua mídia.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                <Button onClick={handleExtractAudio} disabled={!mediaType.startsWith('video/')} className="w-full">
-                    Extrair Áudio do Vídeo
-                </Button>
-                <Button onClick={handleRemoveNoise} disabled={!extractedAudio && !mediaType.startsWith('audio/')} className="w-full">
-                    Remover Ruído
-                </Button>
-                <Button onClick={handleAddAudioClick} disabled={!mediaType.startsWith('video/')} variant="outline" className="w-full">
-                    <Upload className="mr-2 h-4 w-4" />
-                    Adicionar Áudio Externo
-                </Button>
+                <div className="grid grid-cols-2 gap-2">
+                    <Button onClick={handleExtractAudio} disabled={!mediaType.startsWith('video/')} className="w-full">
+                        <Mic2 className="mr-2 h-4 w-4" />
+                        Extrair Áudio
+                    </Button>
+                    <Button onClick={handleAddAudioClick} variant="outline" className="w-full">
+                        <Upload className="mr-2 h-4 w-4" />
+                        Importar Áudio
+                    </Button>
+                </div>
 
                 {extractedAudio && (
-                    <div className="pt-4">
-                        <Label>Áudio Extraído</Label>
-                        <audio src={extractedAudio} controls className="w-full mt-2" />
+                    <div className="p-4 border rounded-lg bg-secondary/50 space-y-4">
+                        <div className="flex items-center justify-between">
+                             <Label>Pré-visualização do Áudio</Label>
+                             <Button variant="ghost" size="icon" onClick={() => setExtractedAudio(null)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                        </div>
+                       
+                        <audio src={extractedAudio} controls className="w-full" />
+                        
+                        <ChartContainer config={chartConfig} className="w-full h-24">
+                          <BarChart accessibilityLayer data={waveformData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                             <XAxis dataKey="time" hide/>
+                             <YAxis domain={[0, 100]} hide/>
+                            <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
+                            <Bar dataKey="amplitude" fill="var(--color-amplitude)" radius={2} />
+                          </BarChart>
+                        </ChartContainer>
+
+                        <div className='grid grid-cols-2 gap-2'>
+                             <Button onClick={handleRemoveNoise} className="w-full">
+                                Melhorar Áudio
+                            </Button>
+                            <Button onClick={applyAudioToVideo} disabled={!mediaType.startsWith('video/')} className="w-full">
+                                Aplicar no Vídeo
+                            </Button>
+                        </div>
                     </div>
                 )}
             </CardContent>

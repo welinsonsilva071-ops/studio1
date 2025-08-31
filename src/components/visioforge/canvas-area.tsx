@@ -51,7 +51,7 @@ export function CanvasArea({
   };
 
   return (
-    <Card className="relative w-full aspect-video overflow-hidden shadow-2xl bg-card/50 border-2 border-primary/20 p-2 rounded-2xl">
+    <Card className="relative w-full h-full flex-1 flex items-center justify-center overflow-hidden shadow-2xl bg-card/50 border-2 border-primary/20 p-2 rounded-2xl">
       <div 
         className={cn("relative w-full h-full rounded-lg overflow-hidden cursor-pointer", filterClass)} 
         onClick={handleMediaClick}

@@ -68,7 +68,7 @@ export function Editor() {
                 className="hidden"
                 accept="image/*,video/*"
             />
-            <main className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 overflow-auto relative bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background gap-4">
+            <main className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 overflow-hidden relative bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background gap-4">
                 {mediaUrl && mediaType ? (
                     <>
                         <CanvasArea
@@ -81,7 +81,7 @@ export function Editor() {
                             adjustments={adjustments}
                             transformations={transformations}
                         />
-                        <div className="w-full flex-grow-0">
+                        <div className="w-full flex-grow-0 max-w-5xl">
                             <PropertiesSidebar
                                 selectedTool={selectedTool}
                                 setMedia={(url, type) => handleSetMedia(url, type)}
@@ -96,7 +96,7 @@ export function Editor() {
                                 setTransformations={setTransformations}
                             />
                         </div>
-                        <div className="w-full flex-shrink-0">
+                        <div className="w-full flex-shrink-0 max-w-5xl">
                              <MainToolbar selectedTool={selectedTool} setSelectedTool={setSelectedTool} mediaType={mediaType} />
                         </div>
                     </>
