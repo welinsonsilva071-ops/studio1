@@ -4,7 +4,6 @@
 import type { Tool, Transformations, Adjustments } from "./editor";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AdjustmentsPanel } from "./panels/adjustments-panel";
-import { FiltersPanel } from "./panels/filters-panel";
 import { TextPanel } from "./panels/text-panel";
 import { StickersPanel } from "./panels/stickers-panel";
 import { AiPanel } from "./panels/ai-panel";
@@ -19,7 +18,6 @@ interface PropertiesSidebarProps {
   mediaType: string;
   setIsLoading: (isLoading: boolean) => void;
   setLoadingMessage: (message: string) => void;
-  setFilterClass: (className: string) => void;
   adjustments: Adjustments;
   setAdjustments: (adjustments: Adjustments) => void;
   transformations: Transformations;
@@ -31,8 +29,6 @@ export function PropertiesSidebar(props: PropertiesSidebarProps) {
     switch (props.selectedTool) {
       case "adjust":
         return <AdjustmentsPanel adjustments={props.adjustments} setAdjustments={props.setAdjustments} />;
-      case "filters":
-        return <FiltersPanel setFilterClass={props.setFilterClass} />;
       case "text":
         return <TextPanel />;
       case "stickers":

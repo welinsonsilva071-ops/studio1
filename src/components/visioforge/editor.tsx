@@ -10,8 +10,9 @@ import { UploadCloud, Trash2, Edit, Play } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 import Image from 'next/image';
+import { FiltersSidebar } from './filters-sidebar';
 
-export type Tool = 'adjust' | 'filters' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio' | 'none';
+export type Tool = 'adjust' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio' | 'none';
 
 export interface Transformations {
     rotate: number;
@@ -202,6 +203,9 @@ export function Editor() {
                             adjustments={editorState.adjustments}
                             transformations={editorState.transformations}
                         />
+                         <FiltersSidebar 
+                            setFilterClass={(filterClass) => updateEditorState({ filterClass })} 
+                        />
                     </div>
                    
                     <div className="w-full flex-grow-0 max-w-5xl mx-auto z-10">
@@ -213,7 +217,6 @@ export function Editor() {
                                 mediaType={editorState.mediaType!}
                                 setIsLoading={setIsLoading}
                                 setLoadingMessage={setLoadingMessage}
-                                setFilterClass={(filterClass) => updateEditorState({ filterClass })}
                                 adjustments={editorState.adjustments}
                                 setAdjustments={(adjustments) => updateEditorState({ adjustments })}
                                 transformations={editorState.transformations}

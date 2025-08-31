@@ -18,7 +18,6 @@ interface MainToolbarProps {
 const allTools: { name: Tool; icon: React.FC<React.SVGProps<SVGSVGElement>>; label: string; videoOnly: boolean }[] = [
     { name: 'crop', icon: Icons.crop, label: 'Cortar e Girar', videoOnly: false },
     { name: 'adjust', icon: Icons.adjust, label: 'Ajustes', videoOnly: false },
-    { name: 'filters', icon: Icons.filters, label: 'Filtros', videoOnly: false },
     { name: 'text', icon: Icons.text, label: 'Texto', videoOnly: false },
     { name: 'stickers', icon: Icons.stickers, label: 'Adesivos', videoOnly: false },
     { name: 'audio', icon: Icons.audio, label: 'Áudio', videoOnly: true },
