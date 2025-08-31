@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
-import React, { useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Transformations, Adjustments } from "./editor";
 
 interface CanvasAreaProps {
@@ -27,9 +27,17 @@ export function CanvasArea({
   adjustments,
   transformations,
 }: CanvasAreaProps) {
-  const { brightness, contrast, saturate, blackPoint, vignette } = adjustments;
+  const { brightness, contrast, saturate, blackPoint, vignette, gain } = adjustments;
   const { rotate, scaleX, scaleY } = transformations;
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (videoRef.current) {
+        // Gain is a percentage, volume is 0-1
+        videoRef.current.volume = gain / 100;
+    }
+  }, [gain, videoRef]);
+
 
   const mediaStyle = {
     filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturate}%)`,

@@ -6,8 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { extractAudio, removeNoise, addBackgroundAudio } from '@/ai/flows/audio-tools';
-import { Loader2, Upload, Trash2, Mic2 } from 'lucide-react';
+import { Loader2, Upload, Trash2, Mic2, Volume2 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
 import {
   ChartContainer,
   ChartTooltip,
@@ -15,6 +16,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { Bar, BarChart, XAxis, YAxis } from "recharts"
+import type { Adjustments } from '../editor';
 
 interface AudioPanelProps {
     mediaUrl: string;
@@ -22,6 +24,8 @@ interface AudioPanelProps {
     setMedia: (url: string, type: string) => void;
     setIsLoading: (isLoading: boolean) => void;
     setLoadingMessage: (message: string) => void;
+    adjustments: Adjustments;
+    setAdjustments: (adjustments: Adjustments) => void;
 }
 
 const chartConfig = {
@@ -31,10 +35,14 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
-export function AudioPanel({ mediaUrl, mediaType, setMedia, setIsLoading, setLoadingMessage }: AudioPanelProps) {
+export function AudioPanel({ mediaUrl, mediaType, setMedia, setIsLoading, setLoadingMessage, adjustments, setAdjustments }: AudioPanelProps) {
     const { toast } = useToast();
     const [extractedAudio, setExtractedAudio] = useState<string | null>(null);
     const audioInputRef = useRef<HTMLInputElement>(null);
+
+    const handleGainChange = (value: number[]) => {
+        setAdjustments({ ...adjustments, gain: value[0] });
+    };
 
     const handleExtractAudio = async () => {
         if (!mediaType.startsWith('video/')) {
@@ -133,6 +141,21 @@ export function AudioPanel({ mediaUrl, mediaType, setMedia, setIsLoading, setLoa
                 <CardDescription>Extraia, limpe e adicione áudio à sua mídia.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+                 <div className="space-y-3 p-4 border rounded-lg bg-secondary/50">
+                    <div className="flex justify-between items-center">
+                        <Label htmlFor="gain" className="flex items-center gap-2"><Volume2 className="h-4 w-4" /> Ganho do Áudio Original</Label>
+                        <span className="text-sm text-muted-foreground">{adjustments.gain}%</span>
+                    </div>
+                    <Slider
+                        id="gain"
+                        min={0}
+                        max={200}
+                        step={1}
+                        value={[adjustments.gain]}
+                        onValueChange={handleGainChange}
+                    />
+                </div>
+
                 <div className="grid grid-cols-2 gap-2">
                     <Button onClick={handleExtractAudio} disabled={!mediaType.startsWith('video/')} className="w-full">
                         <Mic2 className="mr-2 h-4 w-4" />

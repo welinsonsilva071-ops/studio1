@@ -1,4 +1,4 @@
-import { Crop, Wand2, Text, SlidersHorizontal, Star, UploadCloud, AudioWaveform } from 'lucide-react';
+import { Crop, Wand2, Text, SlidersHorizontal, Star, UploadCloud, AudioWaveform, Volume2 } from 'lucide-react';
 
 export const Icons = {
   logo: (props: React.SVGProps<SVGSVGElement>) => (

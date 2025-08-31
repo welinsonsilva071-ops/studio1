@@ -25,6 +25,7 @@ export interface Adjustments {
     blackPoint: number;
     vignette: number;
     matrix: number[];
+    gain: number;
 }
 
 export interface EditorState {
@@ -43,6 +44,7 @@ export function Editor() {
         blackPoint: 0,
         vignette: 0,
         matrix: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0],
+        gain: 100,
     };
     
     const [editorState, setEditorState] = useState<EditorState>({
