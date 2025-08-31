@@ -36,22 +36,6 @@ export async function removeUnwantedObjects(
   return removeUnwantedObjectsFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'removeUnwantedObjectsPrompt',
-  input: {schema: RemoveUnwantedObjectsInputSchema},
-  output: {schema: RemoveUnwantedObjectsOutputSchema},
-  prompt: `You are an AI-powered tool that removes unwanted objects from images or videos.
-
-You will receive a media file (image or video) and a description of the object to remove.
-Your task is to process the media and remove the specified object, then return the cleaned media.
-
-Media: {{media url=mediaDataUri}}
-Object to remove: {{{objectDescription}}}
-
-Ensure the output is a valid data URI.
-`,
-});
-
 const removeUnwantedObjectsFlow = ai.defineFlow(
   {
     name: 'removeUnwantedObjectsFlow',
@@ -63,10 +47,10 @@ const removeUnwantedObjectsFlow = ai.defineFlow(
       model: 'googleai/gemini-2.0-flash-preview-image-generation',
       prompt: [
         {media: {url: input.mediaDataUri}},
-        {text: `Remove the following object: ${input.objectDescription}`},
+        {text: `Perform an inpainting task on this image. The user wants to remove an object. The description of the object to remove is: '${input.objectDescription}'. Please identify the object, remove it, and fill the space with a plausible background that matches the surrounding area.`},
       ],
       config: {
-        responseModalities: ['TEXT', 'IMAGE'], // MUST provide both TEXT and IMAGE, IMAGE only won't work
+        responseModalities: ['TEXT', 'IMAGE'],
       },
     });
 

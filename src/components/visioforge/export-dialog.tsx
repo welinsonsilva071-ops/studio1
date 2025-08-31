@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -19,6 +20,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
+import { EditorState } from "./editor";
+
 
 const exportOptions = {
     'video': [
@@ -27,12 +32,53 @@ const exportOptions = {
         { value: '720p_60', label: '720p 60fps' },
         { value: '720p_30', label: '720p 30fps' },
         { value: '2k_60', label: '2k 60fps' },
-        { value: '2k_30', label: '2k 30fps' },
+        { value: '2k_30', label: '2k 60fps' },
     ]
 };
 
-export function ExportDialog({ children, mediaType }: { children: React.ReactNode, mediaType: string | null }) {
-  const isVideo = mediaType?.startsWith('video/');
+interface ExportDialogProps {
+  children: React.ReactNode;
+  editorState: EditorState | null;
+}
+
+export function ExportDialog({ children, editorState }: ExportDialogProps) {
+  const { toast } = useToast();
+  const [isExporting, setIsExporting] = useState(false);
+  const isVideo = editorState?.mediaType?.startsWith('video/');
+
+  const handleExport = async () => {
+    if (!editorState?.mediaUrl) {
+      toast({ title: "Nenhuma mídia para exportar.", variant: "destructive" });
+      return;
+    }
+
+    setIsExporting(true);
+    toast({ title: "Iniciando exportação...", description: "Isso pode levar alguns momentos." });
+    
+    // Simulate export process
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    try {
+      // In a real app, this is where the canvas would be rendered with all transformations and filters,
+      // and then converted to a blob for download.
+      // For now, we download the original (or last AI-processed) media file.
+      const link = document.createElement('a');
+      link.href = editorState.mediaUrl;
+      const fileExtension = editorState.mediaType?.split('/')[1] || 'png';
+      link.download = `visioforge-export-${Date.now()}.${fileExtension}`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      toast({ title: "Exportação Concluída", description: "Seu arquivo foi baixado." });
+    } catch (error) {
+      console.error("Export failed", error);
+      toast({ title: "Falha na Exportação", description: "Não foi possível baixar o arquivo.", variant: "destructive" });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
 
   return (
     <Dialog>
@@ -68,7 +114,10 @@ export function ExportDialog({ children, mediaType }: { children: React.ReactNod
           </div>
         )}
         <DialogFooter>
-          <Button type="submit">Iniciar Exportação</Button>
+          <Button onClick={handleExport} disabled={isExporting}>
+            {isExporting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Iniciar Exportação
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

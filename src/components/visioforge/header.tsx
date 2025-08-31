@@ -4,13 +4,14 @@
 import { Button } from "@/components/ui/button";
 import { ExportDialog } from "./export-dialog";
 import { Icons } from "./icons";
+import { EditorState } from "./editor";
 
 interface HeaderProps {
   onUploadClick: () => void;
-  mediaType: string | null;
+  editorState: EditorState | null;
 }
 
-export function Header({ onUploadClick, mediaType }: HeaderProps) {
+export function Header({ onUploadClick, editorState }: HeaderProps) {
   return (
     <header className="flex items-center justify-between h-16 px-4 lg:px-6 border-b border-border shrink-0">
       <div className="flex items-center gap-3">
@@ -22,8 +23,8 @@ export function Header({ onUploadClick, mediaType }: HeaderProps) {
           <Icons.export className="mr-2" />
           Carregar Mídia
         </Button>
-        <ExportDialog mediaType={mediaType}>
-          <Button disabled={!mediaType}>
+        <ExportDialog editorState={editorState}>
+          <Button disabled={!editorState?.mediaUrl}>
             Exportar
           </Button>
         </ExportDialog>

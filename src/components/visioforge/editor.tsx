@@ -36,8 +36,6 @@ export interface EditorState {
 }
 
 export function Editor() {
-    const [selectedTool, setSelectedTool] = useState<Tool>('none');
-    
     const initialAdjustments: Adjustments = { 
         brightness: 100, 
         contrast: 100, 
@@ -118,7 +116,6 @@ export function Editor() {
             transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
         };
         setEditorState(newState);
-        setSelectedTool('none');
         if (clearMedia) {
              localStorage.removeItem('visioforge-editor-state');
              setIsRestoredSession(false);
@@ -134,7 +131,7 @@ export function Editor() {
             adjustments: initialAdjustments,
             transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
         });
-        setSelectedTool('none');
+        setIsRestoredSession(false);
     }
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -236,7 +233,7 @@ export function Editor() {
 
     return (
         <div className="flex flex-col h-screen bg-background text-foreground font-body">
-            <Header onUploadClick={handleUploadClick} mediaType={editorState.mediaType} />
+            <Header onUploadClick={handleUploadClick} editorState={editorState} />
             <input
                 type="file"
                 ref={fileInputRef}
