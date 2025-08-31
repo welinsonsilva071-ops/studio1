@@ -153,7 +153,8 @@ export function Editor() {
         if (editorState.mediaUrl && editorState.mediaType) {
             return (
                  <div className="flex flex-col w-full h-full">
-                    <div className="flex-1 flex items-center justify-center relative min-h-0 p-4 md:p-8 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background">
+                    {/* Canvas Area */}
+                    <div className="flex-1 flex items-center justify-center relative min-h-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background p-4 md:p-8">
                        <CanvasArea
                             key={`${editorState.mediaUrl}-${JSON.stringify(editorState.transformations)}`}
                             mediaUrl={editorState.mediaUrl}
@@ -166,8 +167,9 @@ export function Editor() {
                         />
                     </div>
                     
-                    {/* Bottom Toolbar */}
-                    <div className="bg-background border-t">
+                    {/* Bottom Area (Toolbar + Panel) */}
+                    <div className="flex-1 flex flex-col bg-background border-t">
+                        {/* Toolbar */}
                         <div className="flex justify-start md:justify-center items-center p-2 gap-2 overflow-x-auto">
                             {availableTools.map(tool => (
                                 <Button 
@@ -181,14 +183,14 @@ export function Editor() {
                                 </Button>
                             ))}
                         </div>
-                    </div>
-                    {/* Panel Area */}
-                    <div className={cn("bg-card/50 border-t transition-all duration-300 ease-in-out overflow-hidden", selectedTool !== 'none' ? 'max-h-80' : 'max-h-0')}>
-                         <div className="relative overflow-y-auto">
-                            <Button variant="ghost" size="icon" className="absolute top-2 right-2 z-10" onClick={() => setSelectedTool('none')}>
-                                <X className="h-4 w-4" />
-                            </Button>
-                            {renderPanel()}
+                        {/* Panel Area */}
+                        <div className={cn("bg-card/50 border-t transition-all duration-300 ease-in-out overflow-hidden flex-1", selectedTool !== 'none' ? 'max-h-full' : 'max-h-0')}>
+                             <div className="relative overflow-y-auto h-full w-full">
+                                <Button variant="ghost" size="icon" className="absolute top-2 right-2 z-10" onClick={() => setSelectedTool('none')}>
+                                    <X className="h-4 w-4" />
+                                </Button>
+                                {renderPanel()}
+                            </div>
                         </div>
                     </div>
                  </div>
