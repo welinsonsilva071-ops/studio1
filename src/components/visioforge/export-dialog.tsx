@@ -153,13 +153,6 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
                                 </Select>
                             </div>
                         </div>
-                         <Alert variant="default" className="mt-4">
-                            <Terminal className="h-4 w-4" />
-                            <AlertTitle>Funcionalidade em Desenvolvimento</AlertTitle>
-                            <AlertDescription>
-                                A renderização de vídeo com novas qualidades é um recurso futuro. Por enquanto, a exportação baixará o arquivo de vídeo original.
-                            </AlertDescription>
-                        </Alert>
                     </div>
                 )}
             </div>
