@@ -43,9 +43,10 @@ export function CanvasArea({
   } as React.CSSProperties;
   
   const handleMediaClick = () => {
+    // With controls enabled, this might not be necessary, but we'll keep it for now.
     if (mediaType.startsWith('video/') && videoRef.current) {
         if (videoRef.current.paused) {
-            videoRef.current.play();
+            videoRef.current.play().catch(e => console.error("Playback failed:", e));
         } else {
             videoRef.current.pause();
         }
@@ -59,12 +60,11 @@ export function CanvasArea({
     >
         <div 
             className={cn(
-                "relative w-full h-full rounded-lg overflow-hidden cursor-pointer",
+                "relative w-full h-full rounded-lg overflow-hidden",
                 filterClass,
                 "before:content-[''] before:absolute before:inset-0 before:z-[1] before:pointer-events-none",
                  vignette > 0 && "before:shadow-[inset_0_0_calc(var(--vignette-intensity)*2px)_calc(var(--vignette-intensity)*1px)_rgba(0,0,0,0.8)]"
             )} 
-            onClick={handleMediaClick}
         >
             {mediaType.startsWith('image/') && (
             <Image
@@ -81,7 +81,7 @@ export function CanvasArea({
                 ref={videoRef}
                 src={mediaUrl}
                 loop
-                muted
+                controls
                 className="w-full h-full object-contain transition-transform duration-300"
                 style={mediaStyle}
             />
