@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import React, { useRef } from 'react';
-import { Transformations } from "./editor";
+import { Transformations, Adjustments } from "./editor";
 
 interface CanvasAreaProps {
   mediaUrl: string;
@@ -14,11 +14,7 @@ interface CanvasAreaProps {
   isLoading: boolean;
   loadingMessage: string;
   filterClass: string;
-  adjustments: {
-    brightness: number;
-    contrast: number;
-    saturate: number;
-  };
+  adjustments: Adjustments;
   transformations: Transformations;
 }
 
@@ -31,7 +27,7 @@ export function CanvasArea({
   adjustments,
   transformations,
 }: CanvasAreaProps) {
-  const { brightness, contrast, saturate } = adjustments;
+  const { brightness, contrast, saturate, blackPoint, vignette } = adjustments;
   const { rotate, scaleX, scaleY } = transformations;
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -39,6 +35,12 @@ export function CanvasArea({
     filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturate}%)`,
     transform: `rotate(${rotate}deg) scaleX(${scaleX}) scaleY(${scaleY})`,
   };
+
+  // The vignette effect is achieved with a pseudo-element on the container
+  const vignetteStyle = {
+    '--vignette-intensity': `${vignette}%`,
+     filter: `brightness(${100 - blackPoint}%)`
+  } as React.CSSProperties;
   
   const handleMediaClick = () => {
     if (mediaType.startsWith('video/') && videoRef.current) {
@@ -51,32 +53,40 @@ export function CanvasArea({
   };
 
   return (
-    <Card className="relative w-full h-full flex-1 flex items-center justify-center overflow-hidden shadow-2xl bg-card/50 border-2 border-primary/20 p-2 rounded-2xl">
-      <div 
-        className={cn("relative w-full h-full rounded-lg overflow-hidden cursor-pointer", filterClass)} 
-        onClick={handleMediaClick}
-      >
-        {mediaType.startsWith('image/') && (
-          <Image
-            src={mediaUrl}
-            alt="Editing canvas"
-            fill
-            className="object-contain transition-transform duration-300"
-            style={mediaStyle}
-            data-ai-hint="photo video"
-          />
-        )}
-        {mediaType.startsWith('video/') && (
-          <video
-            ref={videoRef}
-            src={mediaUrl}
-            loop
-            muted
-            className="w-full h-full object-contain transition-transform duration-300"
-            style={mediaStyle}
-          />
-        )}
-      </div>
+    <Card 
+      className="relative w-full h-full flex-1 flex items-center justify-center overflow-hidden shadow-2xl bg-card/50 border-2 border-primary/20 p-2 rounded-2xl"
+      style={vignetteStyle}
+    >
+        <div 
+            className={cn(
+                "relative w-full h-full rounded-lg overflow-hidden cursor-pointer",
+                filterClass,
+                "before:content-[''] before:absolute before:inset-0 before:z-[1] before:pointer-events-none",
+                 vignette > 0 && "before:shadow-[inset_0_0_calc(var(--vignette-intensity)*2px)_calc(var(--vignette-intensity)*1px)_rgba(0,0,0,0.8)]"
+            )} 
+            onClick={handleMediaClick}
+        >
+            {mediaType.startsWith('image/') && (
+            <Image
+                src={mediaUrl}
+                alt="Editing canvas"
+                fill
+                className="object-contain transition-transform duration-300"
+                style={mediaStyle}
+                data-ai-hint="photo video"
+            />
+            )}
+            {mediaType.startsWith('video/') && (
+            <video
+                ref={videoRef}
+                src={mediaUrl}
+                loop
+                muted
+                className="w-full h-full object-contain transition-transform duration-300"
+                style={mediaStyle}
+            />
+            )}
+        </div>
       {isLoading && (
         <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center z-10 backdrop-blur-sm rounded-2xl">
           <Loader2 className="h-12 w-12 animate-spin text-primary" />

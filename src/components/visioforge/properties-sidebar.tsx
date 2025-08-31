@@ -1,8 +1,7 @@
 
 "use client";
 
-import type { Tool, Transformations } from "./editor";
-import type { Adjustments } from "./panels/adjustments-panel";
+import type { Tool, Transformations, Adjustments } from "./editor";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AdjustmentsPanel } from "./panels/adjustments-panel";
 import { FiltersPanel } from "./panels/filters-panel";
@@ -52,7 +51,7 @@ export function PropertiesSidebar(props: PropertiesSidebarProps) {
   const isAudioPanelVisible = props.mediaType?.startsWith('video/');
 
   return (
-    <Card className="w-full border-x-0 border-b-0 rounded-t-lg border-border">
+    <Card className="w-full border-x-0 border-b-0 rounded-t-lg border-t border-border">
       <ScrollArea className="h-full max-h-72 w-full">
         {props.selectedTool === 'audio' && !isAudioPanelVisible ? (
              <div className="p-4 text-center text-muted-foreground">

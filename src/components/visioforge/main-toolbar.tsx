@@ -31,7 +31,7 @@ export function MainToolbar({ selectedTool, setSelectedTool, mediaType }: MainTo
 
   return (
     <TooltipProvider>
-      <nav className="flex items-center justify-center gap-2 p-2 border-t border-border bg-card rounded-t-lg">
+      <nav className="flex items-center justify-center gap-2 p-2 bg-card rounded-lg border-t border-border">
         {availableTools.map((tool) => (
           <Tooltip key={tool.name}>
             <TooltipTrigger asChild>

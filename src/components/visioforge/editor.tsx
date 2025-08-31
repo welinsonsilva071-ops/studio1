@@ -1,15 +1,15 @@
 
 "use client";
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Header } from './header';
 import { MainToolbar } from './main-toolbar';
 import { CanvasArea } from './canvas-area';
 import { PropertiesSidebar } from './properties-sidebar';
-import { UploadCloud } from 'lucide-react';
+import { UploadCloud, Trash2 } from 'lucide-react';
 import { Button } from '../ui/button';
 
-export type Tool = 'adjust' | 'filters' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio';
+export type Tool = 'adjust' | 'filters' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio' | 'none';
 
 export interface Transformations {
     rotate: number;
@@ -17,30 +17,107 @@ export interface Transformations {
     scaleY: number;
 }
 
+export interface Adjustments {
+    brightness: number;
+    contrast: number;
+    saturate: number;
+    blackPoint: number;
+    vignette: number;
+    matrix: number[];
+}
+
+export interface EditorState {
+    mediaUrl: string | null;
+    mediaType: string | null;
+    filterClass: string;
+    adjustments: Adjustments;
+    transformations: Transformations;
+}
+
 export function Editor() {
-    const [selectedTool, setSelectedTool] = useState<Tool>('adjust');
-    const [mediaUrl, setMediaUrl] = useState<string | null>(null);
-    const [mediaType, setMediaType] = useState<string | null>(null);
+    const [selectedTool, setSelectedTool] = useState<Tool>('none');
+    
+    const initialAdjustments: Adjustments = { 
+        brightness: 100, 
+        contrast: 100, 
+        saturate: 100,
+        blackPoint: 0,
+        vignette: 0,
+        matrix: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0],
+    };
+    
+    const [editorState, setEditorState] = useState<EditorState>({
+        mediaUrl: null,
+        mediaType: null,
+        filterClass: '',
+        adjustments: initialAdjustments,
+        transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
+    });
+
     const [isLoading, setIsLoading] = useState(false);
     const [loadingMessage, setLoadingMessage] = useState('A IA está pensando...');
-    const [filterClass, setFilterClass] = useState('');
-    const [adjustments, setAdjustments] = useState({ brightness: 100, contrast: 100, saturate: 100 });
-    const [transformations, setTransformations] = useState<Transformations>({ rotate: 0, scaleX: 1, scaleY: 1 });
-    const [mediaKey, setMediaKey] = useState(Date.now());
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const resetEditorState = () => {
-        setAdjustments({ brightness: 100, contrast: 100, saturate: 100 });
-        setFilterClass('');
-        setTransformations({ rotate: 0, scaleX: 1, scaleY: 1 });
-        setSelectedTool('adjust');
-    }
+    // Load state from localStorage on mount
+    useEffect(() => {
+        try {
+            const savedState = localStorage.getItem('visioforge-editor-state');
+            if (savedState) {
+                const parsedState = JSON.parse(savedState);
+                // Basic validation
+                if(parsedState.mediaUrl && parsedState.mediaType) {
+                    setEditorState(parsedState);
+                }
+            }
+        } catch (error) {
+            console.error("Failed to load state from localStorage", error);
+            localStorage.removeItem('visioforge-editor-state');
+        }
+    }, []);
+
+    // Save state to localStorage whenever it changes
+    useEffect(() => {
+        try {
+            if (editorState.mediaUrl) {
+                const stateToSave = JSON.stringify(editorState);
+                localStorage.setItem('visioforge-editor-state', stateToSave);
+            } else {
+                localStorage.removeItem('visioforge-editor-state');
+            }
+        } catch (error) {
+            console.error("Failed to save state to localStorage", error);
+        }
+    }, [editorState]);
+    
+    const updateEditorState = (updates: Partial<EditorState>) => {
+        setEditorState(prevState => ({ ...prevState, ...updates }));
+    };
+
+    const resetEditorState = (clearMedia = false) => {
+        const newState: EditorState = {
+            mediaUrl: clearMedia ? null : editorState.mediaUrl,
+            mediaType: clearMedia ? null : editorState.mediaType,
+            filterClass: '',
+            adjustments: initialAdjustments,
+            transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
+        };
+        setEditorState(newState);
+        setSelectedTool(clearMedia ? 'none' : 'adjust');
+        if (clearMedia) {
+             localStorage.removeItem('visioforge-editor-state');
+        }
+    };
 
     const handleSetMedia = (url: string, type: string) => {
-        setMediaUrl(url);
-        setMediaType(type);
-        setMediaKey(Date.now()); // Force re-render of media component
-        resetEditorState();
+        setEditorState({
+            ...editorState,
+            mediaUrl: url,
+            mediaType: type,
+            filterClass: '',
+            adjustments: initialAdjustments,
+            transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
+        });
+        setSelectedTool('adjust');
     }
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -58,9 +135,11 @@ export function Editor() {
         fileInputRef.current?.click();
     };
 
+    const isPropertiesVisible = selectedTool !== 'none' && editorState.mediaUrl;
+    
     return (
         <div className="flex flex-col h-screen bg-background text-foreground font-body">
-            <Header onUploadClick={handleUploadClick} mediaType={mediaType} />
+            <Header onUploadClick={handleUploadClick} mediaType={editorState.mediaType} />
             <input
                 type="file"
                 ref={fileInputRef}
@@ -68,36 +147,43 @@ export function Editor() {
                 className="hidden"
                 accept="image/*,video/*"
             />
-            <main className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 overflow-hidden relative bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background gap-4">
-                {mediaUrl && mediaType ? (
+            <main className="flex-1 flex flex-col items-center justify-between p-4 md:p-8 overflow-hidden relative bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background gap-4">
+                {editorState.mediaUrl && editorState.mediaType ? (
                     <>
-                        <CanvasArea
-                            key={mediaKey}
-                            mediaUrl={mediaUrl}
-                            mediaType={mediaType}
-                            isLoading={isLoading}
-                            loadingMessage={loadingMessage}
-                            filterClass={filterClass}
-                            adjustments={adjustments}
-                            transformations={transformations}
-                        />
-                        <div className="w-full flex-grow-0 max-w-5xl">
-                            <PropertiesSidebar
-                                selectedTool={selectedTool}
-                                setMedia={(url, type) => handleSetMedia(url, type)}
-                                mediaUrl={mediaUrl}
-                                mediaType={mediaType}
-                                setIsLoading={setIsLoading}
-                                setLoadingMessage={setLoadingMessage}
-                                setFilterClass={setFilterClass}
-                                adjustments={adjustments}
-                                setAdjustments={setAdjustments}
-                                transformations={transformations}
-                                setTransformations={setTransformations}
+                        <div className="w-full flex-1 flex items-center justify-center relative min-h-0">
+                           <CanvasArea
+                                key={`${editorState.mediaUrl}-${JSON.stringify(editorState.transformations)}`}
+                                mediaUrl={editorState.mediaUrl}
+                                mediaType={editorState.mediaType}
+                                isLoading={isLoading}
+                                loadingMessage={loadingMessage}
+                                filterClass={editorState.filterClass}
+                                adjustments={editorState.adjustments}
+                                transformations={editorState.transformations}
                             />
                         </div>
-                        <div className="w-full flex-shrink-0 max-w-5xl">
-                             <MainToolbar selectedTool={selectedTool} setSelectedTool={setSelectedTool} mediaType={mediaType} />
+                       
+                        <div className="w-full flex-grow-0 max-w-5xl z-10">
+                            {isPropertiesVisible && (
+                                 <PropertiesSidebar
+                                    selectedTool={selectedTool}
+                                    setMedia={(url, type) => handleSetMedia(url, type)}
+                                    mediaUrl={editorState.mediaUrl!}
+                                    mediaType={editorState.mediaType!}
+                                    setIsLoading={setIsLoading}
+                                    setLoadingMessage={setLoadingMessage}
+                                    setFilterClass={(filterClass) => updateEditorState({ filterClass })}
+                                    adjustments={editorState.adjustments}
+                                    setAdjustments={(adjustments) => updateEditorState({ adjustments })}
+                                    transformations={editorState.transformations}
+                                    setTransformations={(transformations) => updateEditorState({ transformations })}
+                                />
+                            )}
+                             <MainToolbar 
+                                selectedTool={selectedTool} 
+                                setSelectedTool={(tool) => setSelectedTool(prev => prev === tool ? 'none' : tool)} 
+                                mediaType={editorState.mediaType} 
+                             />
                         </div>
                     </>
                 ) : (
@@ -114,6 +200,16 @@ export function Editor() {
                         </Button>
                     </div>
                 )}
+                 {editorState.mediaUrl && (
+                     <Button 
+                        variant="destructive" 
+                        size="sm" 
+                        onClick={() => resetEditorState(true)}
+                        className="absolute bottom-24 right-4 z-20"
+                     >
+                       <Trash2 className="mr-2 h-4 w-4" /> Limpar Edição
+                    </Button>
+                 )}
             </main>
         </div>
     );
