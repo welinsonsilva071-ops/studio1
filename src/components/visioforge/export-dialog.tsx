@@ -18,6 +18,7 @@ import { EditorState } from "./editor";
 import { Label } from "../ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../ui/select";
 import { Switch } from "../ui/switch";
+import { editVideo } from "@/ai/flows/edit-video";
 
 
 interface ExportDialogProps {
@@ -29,6 +30,9 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
   const { toast } = useToast();
   const [isExporting, setIsExporting] = useState(false);
   const [downloadOriginal, setDownloadOriginal] = useState(false);
+  const [quality, setQuality] = useState("1080p");
+  const [fps, setFps] = useState("30");
+
   const isVideo = editorState?.mediaType?.startsWith('video/');
 
   const applyTransformationsToCanvas = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, mediaElement: HTMLImageElement | HTMLVideoElement) => {
@@ -47,12 +51,52 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
       ctx.drawImage(mediaElement, -width / 2, -height / 2, width, height);
       ctx.restore();
   }
+  
+  const handleAiVideoExport = async () => {
+    setIsExporting(true);
+    toast({ title: "Iniciando exportação com IA...", description: "Isso pode levar alguns minutos." });
+    
+    // Constrói uma instrução de edição a partir do estado do editor
+    const { adjustments, filterClass } = editorState!;
+    let editInstructions = `Exporte este vídeo com resolução ${quality} e ${fps}fps.`;
+    if (adjustments.brightness !== 100) editInstructions += ` Ajuste o brilho para ${adjustments.brightness}%.`;
+    if (adjustments.contrast !== 100) editInstructions += ` Ajuste o contraste para ${adjustments.contrast}%.`;
+    if (adjustments.saturate !== 100) editInstructions += ` Ajuste a saturação para ${adjustments.saturate}%.`;
+    if (filterClass) editInstructions += ` Aplique um filtro de estilo '${filterClass}'.`;
+
+    try {
+        const result = await editVideo({
+            videoDataUri: editorState!.mediaUrl!,
+            editInstructions: editInstructions,
+        });
+
+        const link = document.createElement('a');
+        link.href = result.editedVideoDataUri;
+        link.download = `visioforge-export-${Date.now()}.mp4`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        toast({ title: "Exportação Concluída", description: "Seu vídeo foi processado pela IA e baixado." });
+
+    } catch (error) {
+        console.error("AI video export failed", error);
+        toast({ title: "Falha na Exportação com IA", description: "Não foi possível processar o vídeo. Tente novamente.", variant: "destructive" });
+    } finally {
+        setIsExporting(false);
+    }
+  }
 
 
   const handleExport = async () => {
     if (!editorState?.mediaUrl) {
       toast({ title: "Nenhuma mídia para exportar.", variant: "destructive" });
       return;
+    }
+    
+    if (isVideo && !downloadOriginal) {
+        handleAiVideoExport();
+        return;
     }
 
     setIsExporting(true);
@@ -64,10 +108,8 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
         const fileName = `visioforge-export-${Date.now()}.${fileExtension}`;
 
         if (isVideo) {
-             // A renderização de vídeo do lado do cliente com efeitos é muito complexa.
-             // Por enquanto, a exportação de vídeo baixará o arquivo original.
              downloadUrl = editorState.mediaUrl;
-             await new Promise(resolve => setTimeout(resolve, 1000)); // Simular trabalho
+             await new Promise(resolve => setTimeout(resolve, 1000));
         } else {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
@@ -118,15 +160,16 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
             <div className="space-y-4 py-2">
                 <div className="flex items-center space-x-2">
                     <Switch id="download-original" checked={downloadOriginal} onCheckedChange={setDownloadOriginal} />
-                    <Label htmlFor="download-original">Baixar arquivo original</Label>
+                    <Label htmlFor="download-original">Baixar arquivo original sem edições</Label>
                 </div>
 
                 {!downloadOriginal && (
                     <div className="space-y-4 p-4 border rounded-md bg-secondary/50">
+                        <p className="text-xs text-muted-foreground">A renderização de vídeo com edições é feita com IA e pode levar alguns minutos.</p>
                         <div className="grid grid-cols-2 gap-4">
                              <div className="space-y-2">
                                 <Label htmlFor="quality">Qualidade</Label>
-                                <Select defaultValue="1080p">
+                                <Select value={quality} onValueChange={setQuality}>
                                     <SelectTrigger id="quality">
                                         <SelectValue placeholder="Selecione" />
                                     </SelectTrigger>
@@ -140,7 +183,7 @@ export function ExportDialog({ children, editorState }: ExportDialogProps) {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="fps">FPS</Label>
-                                <Select defaultValue="30">
+                                <Select value={fps} onValueChange={setFps}>
                                     <SelectTrigger id="fps">
                                         <SelectValue placeholder="Selecione" />
                                     </SelectTrigger>
