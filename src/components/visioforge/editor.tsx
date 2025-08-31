@@ -89,10 +89,9 @@ export function Editor() {
     useEffect(() => {
         try {
             if (editorState.mediaUrl && editorState.mediaType) {
-                // To avoid storage errors, only save a preview and the settings.
                 const stateToSave: SavedState = {
-                    mediaUrlPreview: editorState.mediaUrl.substring(0, 1000), // A small chunk for preview
-                    mediaType: editorState.mediaType!,
+                    mediaUrlPreview: editorState.mediaUrl.length > 1000 ? editorState.mediaUrl.substring(0, 1000) : editorState.mediaUrl,
+                    mediaType: editorState.mediaType,
                     filterClass: editorState.filterClass,
                     adjustments: editorState.adjustments,
                     transformations: editorState.transformations,
