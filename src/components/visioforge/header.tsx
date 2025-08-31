@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import { Icons } from "./icons";
 
 interface HeaderProps {
   onUploadClick: () => void;
-  mediaType: string;
+  mediaType: string | null;
 }
 
 export function Header({ onUploadClick, mediaType }: HeaderProps) {
@@ -22,7 +23,7 @@ export function Header({ onUploadClick, mediaType }: HeaderProps) {
           Carregar Mídia
         </Button>
         <ExportDialog mediaType={mediaType}>
-          <Button>
+          <Button disabled={!mediaType}>
             Exportar
           </Button>
         </ExportDialog>

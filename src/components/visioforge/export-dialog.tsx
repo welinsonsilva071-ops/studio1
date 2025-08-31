@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -30,8 +31,8 @@ const exportOptions = {
     ]
 };
 
-export function ExportDialog({ children, mediaType }: { children: React.ReactNode, mediaType: string }) {
-  const isVideo = mediaType.startsWith('video/');
+export function ExportDialog({ children, mediaType }: { children: React.ReactNode, mediaType: string | null }) {
+  const isVideo = mediaType?.startsWith('video/');
 
   return (
     <Dialog>

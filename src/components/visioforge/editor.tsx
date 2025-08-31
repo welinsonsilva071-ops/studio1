@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from 'react';
@@ -5,15 +6,15 @@ import { Header } from './header';
 import { MainToolbar } from './main-toolbar';
 import { CanvasArea } from './canvas-area';
 import { PropertiesSidebar } from './properties-sidebar';
-import { Button } from '@/components/ui/button';
 import { UploadCloud } from 'lucide-react';
+import { Button } from '../ui/button';
 
 export type Tool = 'adjust' | 'filters' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio';
 
 export function Editor() {
     const [selectedTool, setSelectedTool] = useState<Tool>('adjust');
-    const [mediaUrl, setMediaUrl] = useState<string>('https://picsum.photos/1280/720');
-    const [mediaType, setMediaType] = useState<string>('image/jpeg');
+    const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+    const [mediaType, setMediaType] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [loadingMessage, setLoadingMessage] = useState('A IA está pensando...');
     const [filterClass, setFilterClass] = useState('');
@@ -53,31 +54,48 @@ export function Editor() {
                 accept="image/*,video/*"
             />
             <main className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 overflow-auto relative bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background gap-4">
-                <CanvasArea
-                    key={mediaKey}
-                    mediaUrl={mediaUrl}
-                    mediaType={mediaType}
-                    isLoading={isLoading}
-                    loadingMessage={loadingMessage}
-                    filterClass={filterClass}
-                    adjustments={adjustments}
-                />
-                <div className="w-full flex-grow-0">
-                    <PropertiesSidebar
-                        selectedTool={selectedTool}
-                        setMedia={(url, type) => handleSetMedia(url, type)}
-                        mediaUrl={mediaUrl}
-                        mediaType={mediaType}
-                        setIsLoading={setIsLoading}
-                        setLoadingMessage={setLoadingMessage}
-                        setFilterClass={setFilterClass}
-                        adjustments={adjustments}
-                        setAdjustments={setAdjustments}
-                    />
-                </div>
-                <div className="w-full flex-shrink-0">
-                     <MainToolbar selectedTool={selectedTool} setSelectedTool={setSelectedTool} />
-                </div>
+                {mediaUrl && mediaType ? (
+                    <>
+                        <CanvasArea
+                            key={mediaKey}
+                            mediaUrl={mediaUrl}
+                            mediaType={mediaType}
+                            isLoading={isLoading}
+                            loadingMessage={loadingMessage}
+                            filterClass={filterClass}
+                            adjustments={adjustments}
+                        />
+                        <div className="w-full flex-grow-0">
+                            <PropertiesSidebar
+                                selectedTool={selectedTool}
+                                setMedia={(url, type) => handleSetMedia(url, type)}
+                                mediaUrl={mediaUrl}
+                                mediaType={mediaType}
+                                setIsLoading={setIsLoading}
+                                setLoadingMessage={setLoadingMessage}
+                                setFilterClass={setFilterClass}
+                                adjustments={adjustments}
+                                setAdjustments={setAdjustments}
+                            />
+                        </div>
+                        <div className="w-full flex-shrink-0">
+                             <MainToolbar selectedTool={selectedTool} setSelectedTool={setSelectedTool} />
+                        </div>
+                    </>
+                ) : (
+                    <div className="flex flex-col items-center justify-center gap-6 p-10 border-2 border-dashed border-primary/20 rounded-2xl text-center bg-card/50">
+                        <div className="rounded-full bg-primary/10 p-4">
+                            <UploadCloud className="h-12 w-12 text-primary" />
+                        </div>
+                        <h2 className="text-2xl font-bold">Comece seu Projeto</h2>
+                        <p className="text-muted-foreground max-w-sm">
+                            Arraste e solte um arquivo aqui ou clique no botão abaixo para carregar uma imagem ou vídeo e começar a editar.
+                        </p>
+                        <Button onClick={handleUploadClick} size="lg">
+                            Carregar Mídia
+                        </Button>
+                    </div>
+                )}
             </main>
         </div>
     );
