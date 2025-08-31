@@ -18,9 +18,9 @@ const AudioDataUriSchema = z.string().describe("An audio file as a data URI. Exp
 const VideoDataUriSchema = z.string().describe("A video file as a data URI. Expected format: 'data:video/<mimetype>;base64,<encoded_data>'.");
 
 // Extract Audio
-export const ExtractAudioInputSchema = z.object({ video: VideoDataUriSchema });
+const ExtractAudioInputSchema = z.object({ video: VideoDataUriSchema });
 export type ExtractAudioInput = z.infer<typeof ExtractAudioInputSchema>;
-export const ExtractAudioOutputSchema = z.object({ audio: AudioDataUriSchema });
+const ExtractAudioOutputSchema = z.object({ audio: AudioDataUriSchema });
 export type ExtractAudioOutput = z.infer<typeof ExtractAudioOutputSchema>;
 
 export async function extractAudio(input: ExtractAudioInput): Promise<ExtractAudioOutput> {
@@ -62,9 +62,9 @@ const extractAudioFlow = ai.defineFlow(
 
 
 // Remove Noise
-export const RemoveNoiseInputSchema = z.object({ audio: AudioDataUriSchema });
+const RemoveNoiseInputSchema = z.object({ audio: AudioDataUriSchema });
 export type RemoveNoiseInput = z.infer<typeof RemoveNoiseInputSchema>;
-export const RemoveNoiseOutputSchema = z.object({ cleanedAudio: AudioDataUriSchema });
+const RemoveNoiseOutputSchema = z.object({ cleanedAudio: AudioDataUriSchema });
 export type RemoveNoiseOutput = z.infer<typeof RemoveNoiseOutputSchema>;
 
 export async function removeNoise(input: RemoveNoiseInput): Promise<RemoveNoiseOutput> {
@@ -83,12 +83,12 @@ const removeNoiseFlow = ai.defineFlow({
 
 
 // Add Background Audio
-export const AddBackgroundAudioInputSchema = z.object({
+const AddBackgroundAudioInputSchema = z.object({
   video: VideoDataUriSchema,
   audio: AudioDataUriSchema,
 });
 export type AddBackgroundAudioInput = z.infer<typeof AddBackgroundAudioInputSchema>;
-export const AddBackgroundAudioOutputSchema = z.object({
+const AddBackgroundAudioOutputSchema = z.object({
   videoWithAudio: VideoDataUriSchema,
 });
 export type AddBackgroundAudioOutput = z.infer<typeof AddBackgroundAudioOutputSchema>;
