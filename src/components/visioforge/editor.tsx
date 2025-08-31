@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Header } from './header';
 import { CanvasArea } from './canvas-area';
 import { UploadCloud, X } from 'lucide-react';
@@ -15,7 +15,7 @@ import { AiPanel } from "./panels/ai-panel";
 import { CropPanel } from "./panels/crop-panel";
 import { AudioPanel } from "./panels/audio-panel";
 import { FiltersPanel } from "./panels/filters-panel";
-import { Card, CardContent } from '@/components/ui/card';
+import { Timeline } from './timeline';
 import { cn } from '@/lib/utils';
 
 export type Tool = 'adjust' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio' | 'filters' | 'none';
@@ -36,12 +36,20 @@ export interface Adjustments {
     gain: number;
 }
 
+export interface TimelineTrack {
+    id: string;
+    type: 'video' | 'image' | 'audio' | 'filter';
+    name: string;
+    duration?: number; // in seconds
+    source: string;
+}
 export interface EditorState {
     mediaUrl: string | null;
     mediaType: string | null;
     filterClass: string;
     adjustments: Adjustments;
     transformations: Transformations;
+    tracks: TimelineTrack[];
 }
 
 const allTools: { name: Tool; icon: React.FC<React.SVGProps<SVGSVGElement>>; label: string; videoOnly: boolean }[] = [
@@ -71,6 +79,7 @@ export function Editor() {
         filterClass: '',
         adjustments: initialAdjustments,
         transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
+        tracks: [],
     });
     
     const [isLoading, setIsLoading] = useState(false);
@@ -82,6 +91,17 @@ export function Editor() {
         setEditorState(prevState => ({ ...prevState, ...updates }));
     };
 
+    const addTrack = (track: Omit<TimelineTrack, 'id'>) => {
+        const newTrack = { ...track, id: `track_${Date.now()}`};
+        // Avoid duplicate tracks of certain types if necessary
+        if (track.type === 'audio') {
+            // Remove existing audio track before adding a new one
+            updateEditorState({ tracks: [...editorState.tracks.filter(t => t.type !== 'audio'), newTrack] });
+        } else {
+             updateEditorState({ tracks: [...editorState.tracks, newTrack] });
+        }
+    }
+
     const resetEditorState = (clearMedia = false) => {
         const newState: EditorState = {
             mediaUrl: clearMedia ? null : editorState.mediaUrl,
@@ -89,6 +109,7 @@ export function Editor() {
             filterClass: '',
             adjustments: initialAdjustments,
             transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
+            tracks: clearMedia ? [] : editorState.tracks.filter(t => t.type !== 'filter' && t.type !== 'audio'),
         };
         setEditorState(newState);
         setSelectedTool('none');
@@ -96,14 +117,31 @@ export function Editor() {
 
     const handleSetMedia = (url: string, type: string) => {
         resetEditorState(true); // Clear everything before loading new media
+        const mediaTrack: TimelineTrack = {
+            id: 'main_media',
+            type: type.startsWith('video') ? 'video' : 'image',
+            name: type.startsWith('video') ? 'Vídeo Principal' : 'Imagem Principal',
+            source: url,
+        };
         setEditorState({
             mediaUrl: url,
             mediaType: type,
             filterClass: '',
             adjustments: initialAdjustments,
             transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
+            tracks: [mediaTrack],
         });
     }
+    
+    useEffect(() => {
+        // Update filter track
+        const filterTrack = editorState.tracks.find(t => t.type === 'filter');
+        if (editorState.filterClass && !filterTrack) {
+            addTrack({ type: 'filter', name: editorState.filterClass, source: editorState.filterClass});
+        } else if (!editorState.filterClass && filterTrack) {
+            updateEditorState({ tracks: editorState.tracks.filter(t => t.type !== 'filter')});
+        }
+    }, [editorState.filterClass]);
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -136,7 +174,7 @@ export function Editor() {
             case "stickers":
                 return <StickersPanel mediaUrl={editorState.mediaUrl!} />;
             case "audio":
-                return <AudioPanel mediaUrl={editorState.mediaUrl!} mediaType={editorState.mediaType!} setMedia={handleSetMedia} setIsLoading={setIsLoading} setLoadingMessage={setLoadingMessage} adjustments={editorState.adjustments} setAdjustments={(adjustments) => updateEditorState({ adjustments })} />;
+                return <AudioPanel mediaUrl={editorState.mediaUrl!} mediaType={editorState.mediaType!} setMedia={handleSetMedia} setIsLoading={setIsLoading} setLoadingMessage={setLoadingMessage} adjustments={editorState.adjustments} setAdjustments={(adjustments) => updateEditorState({ adjustments })} addTrack={addTrack} />;
             case "ai":
                 return <AiPanel mediaUrl={editorState.mediaUrl!} setMedia={handleSetMedia} setIsLoading={setIsLoading} setLoadingMessage={setLoadingMessage} />;
             case "crop":
@@ -148,13 +186,12 @@ export function Editor() {
         }
     };
 
-
     const renderContent = () => {
         if (editorState.mediaUrl && editorState.mediaType) {
             return (
                  <div className="flex flex-col w-full h-full">
-                    {/* Canvas Area */}
-                    <div className="flex-1 flex items-center justify-center relative min-h-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background p-4 md:p-8">
+                    {/* Top half: Canvas Area */}
+                    <div className="h-1/2 flex items-center justify-center relative min-h-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background p-4 md:p-8">
                        <CanvasArea
                             key={`${editorState.mediaUrl}-${JSON.stringify(editorState.transformations)}`}
                             mediaUrl={editorState.mediaUrl}
@@ -167,10 +204,13 @@ export function Editor() {
                         />
                     </div>
                     
-                    {/* Bottom Area (Toolbar + Panel) */}
+                    {/* Bottom half: Timeline and Toolbar */}
                     <div className="h-1/2 flex flex-col bg-background border-t-2 border-primary/20">
+                        {/* Timeline Area */}
+                        <Timeline tracks={editorState.tracks} />
+
                         {/* Toolbar */}
-                        <div className="flex justify-start md:justify-center items-center p-2 gap-2 overflow-x-auto">
+                        <div className="flex justify-start md:justify-center items-center p-2 gap-2 overflow-x-auto border-t">
                             {availableTools.map(tool => (
                                 <Button 
                                     key={tool.name} 
