@@ -3,16 +3,14 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Header } from './header';
-import { MainToolbar } from './main-toolbar';
 import { CanvasArea } from './canvas-area';
-import { PropertiesSidebar } from './properties-sidebar';
-import { UploadCloud, Trash2, Edit, Play } from 'lucide-react';
+import { UploadCloud, Trash2, Edit } from 'lucide-react';
 import { Button } from '../ui/button';
-import { Card, CardContent } from '../ui/card';
+import { Card } from '../ui/card';
 import Image from 'next/image';
-import { FiltersSidebar } from './filters-sidebar';
+import { EditingSidebar } from './editing-sidebar';
 
-export type Tool = 'adjust' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio' | 'none';
+export type Tool = 'adjust' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio' | 'filters' | 'none';
 
 export interface Transformations {
     rotate: number;
@@ -162,8 +160,6 @@ export function Editor() {
         resetEditorState(true);
     }
     
-    const isPropertiesVisible = selectedTool !== 'none' && editorState.mediaUrl;
-    
     const renderContent = () => {
         if (isRestoredSession && editorState.mediaUrl) {
             return (
@@ -203,30 +199,17 @@ export function Editor() {
                             adjustments={editorState.adjustments}
                             transformations={editorState.transformations}
                         />
-                         <FiltersSidebar 
-                            setFilterClass={(filterClass) => updateEditorState({ filterClass })} 
-                        />
-                    </div>
-                   
-                    <div className="w-full flex-grow-0 max-w-5xl mx-auto z-10">
-                        {isPropertiesVisible && (
-                             <PropertiesSidebar
-                                selectedTool={selectedTool}
-                                setMedia={(url, type) => handleSetMedia(url, type)}
-                                mediaUrl={editorState.mediaUrl!}
-                                mediaType={editorState.mediaType!}
-                                setIsLoading={setIsLoading}
-                                setLoadingMessage={setLoadingMessage}
-                                adjustments={editorState.adjustments}
-                                setAdjustments={(adjustments) => updateEditorState({ adjustments })}
-                                transformations={editorState.transformations}
-                                setTransformations={(transformations) => updateEditorState({ transformations })}
-                            />
-                        )}
-                         <MainToolbar 
-                            selectedTool={selectedTool} 
-                            setSelectedTool={(tool) => setSelectedTool(prev => prev === tool ? 'none' : tool)} 
-                            mediaType={editorState.mediaType} 
+                         <EditingSidebar
+                            mediaType={editorState.mediaType}
+                            mediaUrl={editorState.mediaUrl}
+                            setMedia={handleSetMedia}
+                            setIsLoading={setIsLoading}
+                            setLoadingMessage={setLoadingMessage}
+                            adjustments={editorState.adjustments}
+                            setAdjustments={(adjustments) => updateEditorState({ adjustments })}
+                            transformations={editorState.transformations}
+                            setTransformations={(transformations) => updateEditorState({ transformations })}
+                            setFilterClass={(filterClass) => updateEditorState({ filterClass })}
                          />
                     </div>
                  </div>
