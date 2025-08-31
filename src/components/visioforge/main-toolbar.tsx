@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { cn } from "@/lib/utils";
 import { Icons } from "./icons";
 import React from 'react';
+import { ScrollArea, ScrollBar } from "../ui/scroll-area";
 
 interface MainToolbarProps {
   selectedTool: Tool;
@@ -31,31 +32,34 @@ export function MainToolbar({ selectedTool, setSelectedTool, mediaType }: MainTo
 
   return (
     <TooltipProvider>
-      <nav className="flex items-center justify-center gap-2 p-2 bg-card rounded-lg border-t border-border">
-        {availableTools.map((tool) => (
-          <Tooltip key={tool.name}>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={cn(
-                  "h-14 w-14 rounded-lg",
-                  "flex flex-col items-center justify-center gap-1",
-                  selectedTool === tool.name && "bg-primary/20 text-primary hover:bg-primary/25 hover:text-primary"
-                )}
-                onClick={() => setSelectedTool(tool.name)}
-                aria-label={tool.label}
-              >
-                <tool.icon className="h-6 w-6" />
-                <span className="text-xs">{tool.label}</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              <p>{tool.label}</p>
-            </TooltipContent>
-          </Tooltip>
-        ))}
-      </nav>
+      <ScrollArea className="w-full whitespace-nowrap">
+        <nav className="flex w-max items-center justify-center gap-2 p-2 mx-auto bg-card rounded-lg border-t border-border">
+            {availableTools.map((tool) => (
+            <Tooltip key={tool.name}>
+                <TooltipTrigger asChild>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className={cn(
+                    "h-14 w-14 rounded-lg",
+                    "flex flex-col items-center justify-center gap-1",
+                    selectedTool === tool.name && "bg-primary/20 text-primary hover:bg-primary/25 hover:text-primary"
+                    )}
+                    onClick={() => setSelectedTool(tool.name)}
+                    aria-label={tool.label}
+                >
+                    <tool.icon className="h-6 w-6" />
+                    <span className="text-xs">{tool.label}</span>
+                </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top">
+                <p>{tool.label}</p>
+                </TooltipContent>
+            </Tooltip>
+            ))}
+        </nav>
+        <ScrollBar orientation="horizontal" />
+      </ScrollArea>
     </TooltipProvider>
   );
 }

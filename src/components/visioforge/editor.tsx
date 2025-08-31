@@ -6,8 +6,10 @@ import { Header } from './header';
 import { MainToolbar } from './main-toolbar';
 import { CanvasArea } from './canvas-area';
 import { PropertiesSidebar } from './properties-sidebar';
-import { UploadCloud, Trash2 } from 'lucide-react';
+import { UploadCloud, Trash2, Edit, Play } from 'lucide-react';
 import { Button } from '../ui/button';
+import { Card, CardContent } from '../ui/card';
+import Image from 'next/image';
 
 export type Tool = 'adjust' | 'filters' | 'text' | 'stickers' | 'ai' | 'crop' | 'audio' | 'none';
 
@@ -53,7 +55,8 @@ export function Editor() {
         adjustments: initialAdjustments,
         transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
     });
-
+    
+    const [isRestoredSession, setIsRestoredSession] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [loadingMessage, setLoadingMessage] = useState('A IA está pensando...');
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -64,9 +67,9 @@ export function Editor() {
             const savedState = localStorage.getItem('visioforge-editor-state');
             if (savedState) {
                 const parsedState = JSON.parse(savedState);
-                // Basic validation
                 if(parsedState.mediaUrl && parsedState.mediaType) {
                     setEditorState(parsedState);
+                    setIsRestoredSession(true); // Flag that we have a restored session
                 }
             }
         } catch (error) {
@@ -78,16 +81,15 @@ export function Editor() {
     // Save state to localStorage whenever it changes
     useEffect(() => {
         try {
-            if (editorState.mediaUrl) {
+            // Don't save if it's a restored session that hasn't been "confirmed" by the user
+            if (editorState.mediaUrl && !isRestoredSession) {
                 const stateToSave = JSON.stringify(editorState);
                 localStorage.setItem('visioforge-editor-state', stateToSave);
-            } else {
-                localStorage.removeItem('visioforge-editor-state');
             }
         } catch (error) {
             console.error("Failed to save state to localStorage", error);
         }
-    }, [editorState]);
+    }, [editorState, isRestoredSession]);
     
     const updateEditorState = (updates: Partial<EditorState>) => {
         setEditorState(prevState => ({ ...prevState, ...updates }));
@@ -102,22 +104,23 @@ export function Editor() {
             transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
         };
         setEditorState(newState);
-        setSelectedTool(clearMedia ? 'none' : 'adjust');
+        setSelectedTool('none');
         if (clearMedia) {
              localStorage.removeItem('visioforge-editor-state');
+             setIsRestoredSession(false);
         }
     };
 
     const handleSetMedia = (url: string, type: string) => {
+        resetEditorState(true); // Clear everything before loading new media
         setEditorState({
-            ...editorState,
             mediaUrl: url,
             mediaType: type,
             filterClass: '',
             adjustments: initialAdjustments,
             transformations: { rotate: 0, scaleX: 1, scaleY: 1 },
         });
-        setSelectedTool('adjust');
+        setSelectedTool('none');
     }
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -135,8 +138,97 @@ export function Editor() {
         fileInputRef.current?.click();
     };
 
+    const handleContinueEditing = () => {
+        setIsRestoredSession(false);
+    }
+
+    const handleStartNewProject = () => {
+        resetEditorState(true);
+    }
+    
     const isPropertiesVisible = selectedTool !== 'none' && editorState.mediaUrl;
     
+    const renderContent = () => {
+        if (isRestoredSession && editorState.mediaUrl) {
+            return (
+                <Card className="flex flex-col items-center justify-center gap-6 p-10 border-2 border-dashed border-primary/20 rounded-2xl text-center bg-card/50 max-w-lg">
+                     <h2 className="text-2xl font-bold">Continuar de onde parou?</h2>
+                     <p className="text-muted-foreground">
+                        Encontramos uma edição salva. Você gostaria de continuar ou iniciar um novo projeto?
+                    </p>
+                    <Card className="relative w-48 h-48 rounded-lg overflow-hidden border">
+                        <Image src={editorState.mediaUrl} alt="Sessão anterior" fill className="object-cover" />
+                    </Card>
+                    <div className='flex gap-4'>
+                        <Button onClick={handleContinueEditing} size="lg">
+                            <Edit className="mr-2 h-4 w-4" /> Continuar Editando
+                        </Button>
+                        <Button onClick={handleStartNewProject} size="lg" variant="destructive">
+                           <Trash2 className="mr-2 h-4 w-4" /> Novo Projeto
+                        </Button>
+                    </div>
+                </Card>
+            )
+        }
+
+        if (editorState.mediaUrl && editorState.mediaType) {
+            return (
+                 <div className="flex flex-col w-full h-full gap-4">
+                    <div className="w-full flex-1 flex items-center justify-center relative min-h-0">
+                       <CanvasArea
+                            key={`${editorState.mediaUrl}-${JSON.stringify(editorState.transformations)}`}
+                            mediaUrl={editorState.mediaUrl}
+                            mediaType={editorState.mediaType}
+                            isLoading={isLoading}
+                            loadingMessage={loadingMessage}
+                            filterClass={editorState.filterClass}
+                            adjustments={editorState.adjustments}
+                            transformations={editorState.transformations}
+                        />
+                    </div>
+                   
+                    <div className="w-full flex-grow-0 max-w-5xl z-10">
+                        {isPropertiesVisible && (
+                             <PropertiesSidebar
+                                selectedTool={selectedTool}
+                                setMedia={(url, type) => handleSetMedia(url, type)}
+                                mediaUrl={editorState.mediaUrl!}
+                                mediaType={editorState.mediaType!}
+                                setIsLoading={setIsLoading}
+                                setLoadingMessage={setLoadingMessage}
+                                setFilterClass={(filterClass) => updateEditorState({ filterClass })}
+                                adjustments={editorState.adjustments}
+                                setAdjustments={(adjustments) => updateEditorState({ adjustments })}
+                                transformations={editorState.transformations}
+                                setTransformations={(transformations) => updateEditorState({ transformations })}
+                            />
+                        )}
+                         <MainToolbar 
+                            selectedTool={selectedTool} 
+                            setSelectedTool={(tool) => setSelectedTool(prev => prev === tool ? 'none' : tool)} 
+                            mediaType={editorState.mediaType} 
+                         />
+                    </div>
+                 </div>
+            );
+        }
+
+        return (
+            <div className="flex flex-col items-center justify-center gap-6 p-10 border-2 border-dashed border-primary/20 rounded-2xl text-center bg-card/50">
+                <div className="rounded-full bg-primary/10 p-4">
+                    <UploadCloud className="h-12 w-12 text-primary" />
+                </div>
+                <h2 className="text-2xl font-bold">Comece seu Projeto</h2>
+                <p className="text-muted-foreground max-w-sm">
+                    Arraste e solte um arquivo aqui ou clique no botão abaixo para carregar uma imagem ou vídeo e começar a editar.
+                </p>
+                <Button onClick={handleUploadClick} size="lg">
+                    Carregar Mídia
+                </Button>
+            </div>
+        );
+    }
+
     return (
         <div className="flex flex-col h-screen bg-background text-foreground font-body">
             <Header onUploadClick={handleUploadClick} mediaType={editorState.mediaType} />
@@ -147,69 +239,8 @@ export function Editor() {
                 className="hidden"
                 accept="image/*,video/*"
             />
-            <main className="flex-1 flex flex-col items-center justify-between p-4 md:p-8 overflow-hidden relative bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background gap-4">
-                {editorState.mediaUrl && editorState.mediaType ? (
-                    <>
-                        <div className="w-full flex-1 flex items-center justify-center relative min-h-0">
-                           <CanvasArea
-                                key={`${editorState.mediaUrl}-${JSON.stringify(editorState.transformations)}`}
-                                mediaUrl={editorState.mediaUrl}
-                                mediaType={editorState.mediaType}
-                                isLoading={isLoading}
-                                loadingMessage={loadingMessage}
-                                filterClass={editorState.filterClass}
-                                adjustments={editorState.adjustments}
-                                transformations={editorState.transformations}
-                            />
-                        </div>
-                       
-                        <div className="w-full flex-grow-0 max-w-5xl z-10">
-                            {isPropertiesVisible && (
-                                 <PropertiesSidebar
-                                    selectedTool={selectedTool}
-                                    setMedia={(url, type) => handleSetMedia(url, type)}
-                                    mediaUrl={editorState.mediaUrl!}
-                                    mediaType={editorState.mediaType!}
-                                    setIsLoading={setIsLoading}
-                                    setLoadingMessage={setLoadingMessage}
-                                    setFilterClass={(filterClass) => updateEditorState({ filterClass })}
-                                    adjustments={editorState.adjustments}
-                                    setAdjustments={(adjustments) => updateEditorState({ adjustments })}
-                                    transformations={editorState.transformations}
-                                    setTransformations={(transformations) => updateEditorState({ transformations })}
-                                />
-                            )}
-                             <MainToolbar 
-                                selectedTool={selectedTool} 
-                                setSelectedTool={(tool) => setSelectedTool(prev => prev === tool ? 'none' : tool)} 
-                                mediaType={editorState.mediaType} 
-                             />
-                        </div>
-                    </>
-                ) : (
-                    <div className="flex flex-col items-center justify-center gap-6 p-10 border-2 border-dashed border-primary/20 rounded-2xl text-center bg-card/50">
-                        <div className="rounded-full bg-primary/10 p-4">
-                            <UploadCloud className="h-12 w-12 text-primary" />
-                        </div>
-                        <h2 className="text-2xl font-bold">Comece seu Projeto</h2>
-                        <p className="text-muted-foreground max-w-sm">
-                            Arraste e solte um arquivo aqui ou clique no botão abaixo para carregar uma imagem ou vídeo e começar a editar.
-                        </p>
-                        <Button onClick={handleUploadClick} size="lg">
-                            Carregar Mídia
-                        </Button>
-                    </div>
-                )}
-                 {editorState.mediaUrl && (
-                     <Button 
-                        variant="destructive" 
-                        size="sm" 
-                        onClick={() => resetEditorState(true)}
-                        className="absolute bottom-24 right-4 z-20"
-                     >
-                       <Trash2 className="mr-2 h-4 w-4" /> Limpar Edição
-                    </Button>
-                 )}
+            <main className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 overflow-hidden relative bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background">
+                {renderContent()}
             </main>
         </div>
     );
