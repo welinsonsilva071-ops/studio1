@@ -1,0 +1,56 @@
+"use client";
+
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { RotateCcw, RotateCw, FlipHorizontal, FlipVertical, Scissors } from 'lucide-react';
+import { Slider } from "@/components/ui/slider";
+import { useState } from "react";
+
+export function CropPanel() {
+    const [trimStart, setTrimStart] = useState(0);
+    const [trimEnd, setTrimEnd] = useState(100);
+
+    return (
+        <Card className="border-0 shadow-none rounded-none">
+            <CardHeader>
+                <CardTitle>Cortar, Aparar e Girar</CardTitle>
+                <CardDescription>Ajuste o enquadramento e a orientação da sua mídia.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="space-y-4">
+                    <Label>Girar e Virar</Label>
+                    <div className="grid grid-cols-4 gap-2">
+                        <Button variant="outline" size="icon" aria-label="Girar 90° anti-horário"><RotateCcw /></Button>
+                        <Button variant="outline" size="icon" aria-label="Girar 90° horário"><RotateCw /></Button>
+                        <Button variant="outline" size="icon" aria-label="Virar Horizontalmente"><FlipHorizontal /></Button>
+                        <Button variant="outline" size="icon" aria-label="Virar Verticalmente"><FlipVertical /></Button>
+                    </div>
+                </div>
+
+                <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                        <Label>Aparar Vídeo</Label>
+                        <Button variant="ghost" size="sm"><Scissors className="mr-2" />Aplicar Corte</Button>
+                    </div>
+                    <div className="p-4 rounded-md bg-secondary/50 space-y-2">
+                         <div className="flex justify-between text-xs text-muted-foreground">
+                            <span>Início: {trimStart.toFixed(1)}s</span>
+                            <span>Fim: {trimEnd.toFixed(1)}s</span>
+                        </div>
+                        <Slider
+                            min={0}
+                            max={100}
+                            step={0.1}
+                            value={[trimStart, trimEnd]}
+                            onValueChange={([start, end]) => {
+                                setTrimStart(start);
+                                setTrimEnd(end);
+                            }}
+                        />
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}

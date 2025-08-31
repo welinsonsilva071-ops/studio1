@@ -10,12 +10,18 @@ interface FiltersPanelProps {
 }
 
 const filters = [
-  { name: 'Nenhum', className: '' },
-  { name: 'Escala de Cinza', className: 'grayscale' },
-  { name: 'Sépia', className: 'sepia' },
-  { name: 'Inverter', className: 'invert' },
-  { name: 'Vintage', className: 'sepia grayscale-[0.5] contrast-[1.2] brightness-[0.9]' },
-  { name: 'Lomo', className: 'saturate-150 contrast-125' },
+    { name: 'Nenhum', className: '' },
+    { name: 'Cinematic', className: 'contrast-125 saturate-110' },
+    { name: 'Vintage', className: 'sepia-60 contrast-110 brightness-90 saturate-120' },
+    { name: 'Grayscale', className: 'grayscale' },
+    { name: 'Sepia', className: 'sepia' },
+    { name: 'Invert', className: 'invert' },
+    { name: 'Lomo', className: 'saturate-150 contrast-125' },
+    { name: 'Noir', className: 'grayscale contrast-150 brightness-90' },
+    { name: 'Vivid', className: 'saturate-150 contrast-110' },
+    { name: 'Cool', className: 'contrast-110 brightness-110 hue-rotate-[-15deg]' },
+    { name: 'Warm', className: 'sepia-40 saturate-120' },
+    { name: 'Technicolor', className: 'saturate-200 contrast-150' },
 ];
 
 export function FiltersPanel({ setFilterClass }: FiltersPanelProps) {
@@ -31,7 +37,7 @@ export function FiltersPanel({ setFilterClass }: FiltersPanelProps) {
       <CardHeader>
         <CardTitle>Filtros</CardTitle>
       </CardHeader>
-      <CardContent className="grid grid-cols-2 gap-4">
+      <CardContent className="grid grid-cols-3 gap-4">
         {filters.map((filter) => (
           <div
             key={filter.name}

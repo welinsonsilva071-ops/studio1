@@ -8,6 +8,8 @@ import { FiltersPanel } from "./panels/filters-panel";
 import { TextPanel } from "./panels/text-panel";
 import { StickersPanel } from "./panels/stickers-panel";
 import { AiPanel } from "./panels/ai-panel";
+import { CropPanel } from "./panels/crop-panel";
+import { Card } from "../ui/card";
 
 interface PropertiesSidebarProps {
   selectedTool: Tool;
@@ -34,17 +36,17 @@ export function PropertiesSidebar(props: PropertiesSidebarProps) {
       case "ai":
         return <AiPanel {...props} />;
       case "crop":
-        return <div className="p-4"><p className="text-muted-foreground">Os controles de Cortar e Girar estariam aqui.</p></div>;
+        return <CropPanel />;
       default:
         return null;
     }
   };
 
   return (
-    <aside className="w-80 border-l border-border bg-card shrink-0">
-      <ScrollArea className="h-full w-full">
+    <Card className="w-full border-x-0 border-b-0 rounded-t-lg border-border">
+      <ScrollArea className="h-full max-h-64 w-full">
         {renderPanel()}
       </ScrollArea>
-    </aside>
+    </Card>
   );
 }

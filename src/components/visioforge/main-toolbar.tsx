@@ -23,7 +23,7 @@ const tools: { name: Tool; icon: React.FC<React.SVGProps<SVGSVGElement>>; label:
 export function MainToolbar({ selectedTool, setSelectedTool }: MainToolbarProps) {
   return (
     <TooltipProvider>
-      <nav className="flex flex-col items-center gap-2 p-3 border-r border-border bg-card">
+      <nav className="flex items-center justify-center gap-2 p-2 border-t border-border bg-card rounded-t-lg">
         {tools.map((tool) => (
           <Tooltip key={tool.name}>
             <TooltipTrigger asChild>
@@ -31,16 +31,18 @@ export function MainToolbar({ selectedTool, setSelectedTool }: MainToolbarProps)
                 variant="ghost"
                 size="icon"
                 className={cn(
-                  "h-12 w-12 rounded-lg",
+                  "h-14 w-14 rounded-lg",
+                  "flex flex-col items-center justify-center gap-1",
                   selectedTool === tool.name && "bg-primary/20 text-primary hover:bg-primary/25 hover:text-primary"
                 )}
                 onClick={() => setSelectedTool(tool.name)}
                 aria-label={tool.label}
               >
                 <tool.icon className="h-6 w-6" />
+                <span className="text-xs">{tool.label}</span>
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="right">
+            <TooltipContent side="top">
               <p>{tool.label}</p>
             </TooltipContent>
           </Tooltip>
