@@ -39,41 +39,45 @@ export function CanvasArea({
     if (mediaType.startsWith('video/') && videoRef.current) {
         const videoElement = videoRef.current;
 
-        // Ensure we only have one audio context and source
-        if (!audioContextRef.current) {
-            try {
-                const context = new (window.AudioContext || (window as any).webkitAudioContext)();
-                const gainNode = context.createGain();
-                
-                // Mute the video element itself, as we'll be routing its audio through the context
-                videoElement.muted = true;
+        const setupAudioContext = () => {
+            if (!audioContextRef.current) {
+                try {
+                    const context = new (window.AudioContext || (window as any).webkitAudioContext)();
+                    const gainNode = context.createGain();
+                    const source = context.createMediaElementSource(videoElement);
+                    source.connect(gainNode);
+                    gainNode.connect(context.destination);
 
-                const source = context.createMediaElementSource(videoElement);
-                source.connect(gainNode);
-                gainNode.connect(context.destination);
+                    audioContextRef.current = context;
+                    gainNodeRef.current = gainNode;
+                    sourceNodeRef.current = source;
+                    
+                    // Mute the video element itself only after the context is running to avoid double audio.
+                    videoElement.muted = true;
 
-                audioContextRef.current = context;
-                gainNodeRef.current = gainNode;
-                sourceNodeRef.current = source;
-
-            } catch (e) {
-                console.error("Web Audio API is not supported in this browser or could not be initialized.", e);
-                // Fallback for browsers that don't support it well.
-                videoElement.muted = false; 
+                } catch (e) {
+                    console.error("Web Audio API is not supported or could not be initialized.", e);
+                    videoElement.muted = false; 
+                }
             }
-        }
+        };
         
-        const handleInteraction = () => {
+        const handlePlay = () => {
             if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
-                audioContextRef.current.resume();
+                audioContextRef.current.resume().then(setupAudioContext);
+            } else if (!audioContextRef.current) {
+                setupAudioContext();
             }
         };
 
-        // Audio context needs a user interaction to start
-        videoElement.addEventListener('play', handleInteraction);
+        videoElement.addEventListener('play', handlePlay);
 
         return () => {
-            videoElement.removeEventListener('play', handleInteraction);
+            videoElement.removeEventListener('play', handlePlay);
+            if(audioContextRef.current) {
+                audioContextRef.current.close();
+                audioContextRef.current = null;
+            }
         };
     }
   }, [mediaUrl, mediaType]);
@@ -81,10 +85,9 @@ export function CanvasArea({
   // Apply gain changes
   useEffect(() => {
     if (gainNodeRef.current) {
-        // The gain value from the slider is 0-200. We convert it to a 0-2 range.
         gainNodeRef.current.gain.value = gain / 100;
     } else if (videoRef.current) {
-        // Fallback if Web Audio API failed
+        // Fallback if Web Audio API failed or hasn't been initialized
         videoRef.current.volume = Math.min(gain / 100, 1);
     }
   }, [gain]);
@@ -95,27 +98,11 @@ export function CanvasArea({
     transform: `rotate(${rotate}deg) scaleX(${scaleX}) scaleY(${scaleY})`,
   };
 
-  // The vignette effect is achieved with a pseudo-element on the container
   const vignetteStyle = {
     '--vignette-intensity': `${vignette}%`,
      filter: `brightness(${100 - blackPoint}%)`
   } as React.CSSProperties;
   
-  const handleMediaClick = () => {
-    // With controls enabled, this might not be necessary, but we'll keep it for now.
-    if (mediaType.startsWith('video/') && videoRef.current) {
-        const videoElement = videoRef.current;
-        if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
-          audioContextRef.current.resume();
-        }
-        if (videoElement.paused) {
-            videoElement.play().catch(e => console.error("Playback failed:", e));
-        } else {
-            videoElement.pause();
-        }
-    }
-  };
-
   return (
     <Card 
       className="relative w-full h-full flex-1 flex items-center justify-center overflow-hidden shadow-2xl bg-card/50 border-2 border-primary/20 p-2 rounded-2xl"
