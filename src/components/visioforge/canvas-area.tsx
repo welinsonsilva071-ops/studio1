@@ -150,6 +150,9 @@ export function CanvasArea({
                 crossOrigin="anonymous"
                 className="w-full h-full object-contain transition-transform duration-300"
                 style={mediaStyle}
+                controlsList="nodownload nofullscreen noremoteplayback"
+                disablePictureInPicture
+                disableRemotePlayback
             />
             )}
         </div>
