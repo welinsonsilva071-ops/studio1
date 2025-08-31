@@ -35,7 +35,6 @@ export function CanvasArea({
   const sourceNodeRef = useRef<MediaElementAudioSourceNode | null>(null);
   const [isPaused, setIsPaused] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
-  const lastGainRef = useRef(gain);
 
   // Setup Web Audio API for gain control
   const setupAudioContext = () => {
@@ -43,6 +42,10 @@ export function CanvasArea({
     
     try {
         const videoElement = videoRef.current;
+        // Mute the element so audio is only handled by Web Audio API
+        // This MUST be done after user interaction to avoid being blocked by browser policy.
+        videoElement.muted = true; 
+        
         const context = new (window.AudioContext || (window as any).webkitAudioContext)();
         const gainNode = context.createGain();
         const source = context.createMediaElementSource(videoElement);
@@ -54,25 +57,32 @@ export function CanvasArea({
         gainNodeRef.current = gainNode;
         sourceNodeRef.current = source;
         
-        videoElement.muted = true; // Mute the element so audio is only handled by Web Audio API
         console.log("AudioContext setup complete.");
+        // After setup, immediately apply the current gain/mute state
+        applyGain(gain, isMuted, gainNode, context);
+
     } catch (e) {
         console.error("Web Audio API is not supported or could not be initialized.", e);
+        // Fallback to non-muted if setup fails
         if (videoRef.current) videoRef.current.muted = false; 
     }
   };
-  
-  // Apply gain changes
-  useEffect(() => {
-    if (gainNodeRef.current) {
+
+  const applyGain = (currentGain: number, muted: boolean, gainNode: GainNode | null, audioContext: AudioContext | null) => {
+     if (gainNode && audioContext) {
         // Gain is a value from 0 to 200, we map it to 0 to 2 for the audio node.
-        const currentGainValue = isMuted ? 0 : gain / 100;
-        gainNodeRef.current.gain.setValueAtTime(currentGainValue, audioContextRef.current?.currentTime ?? 0);
+        const newGainValue = muted ? 0 : currentGain / 100;
+        gainNode.gain.setValueAtTime(newGainValue, audioContext.currentTime);
     } else if (videoRef.current) {
         // Fallback if Web Audio API failed or hasn't been initialized
         // HTMLMediaElement.volume is capped between 0 and 1.
-        videoRef.current.volume = isMuted ? 0 : Math.min(gain / 100, 1);
+        videoRef.current.volume = muted ? 0 : Math.min(currentGain / 100, 1);
     }
+  }
+  
+  // Apply gain changes whenever gain or isMuted state changes
+  useEffect(() => {
+    applyGain(gain, isMuted, gainNodeRef.current, audioContextRef.current);
   }, [gain, isMuted]);
 
   const togglePlayPause = () => {
@@ -82,7 +92,7 @@ export function CanvasArea({
         if (!audioContextRef.current) {
             setupAudioContext();
         }
-        // Resume audio context if it was suspended
+        // Resume audio context if it was suspended (e.g. after page was in background)
         if (audioContextRef.current?.state === 'suspended') {
             audioContextRef.current.resume();
         }
@@ -95,7 +105,7 @@ export function CanvasArea({
     }
   };
   
-   // Listen to play/pause events on the video element itself
+   // Listen to play/pause events on the video element itself to keep UI in sync
   useEffect(() => {
     const videoElement = videoRef.current;
     if (videoElement) {
