@@ -13,12 +13,13 @@ interface AdjustmentsPanelProps {
 }
 
 export function AdjustmentsPanel({ adjustments, setAdjustments }: AdjustmentsPanelProps) {
-    const handleSliderChange = (key: keyof Omit<Adjustments, 'matrix'>, value: number[]) => {
+    const handleSliderChange = (key: keyof Omit<Adjustments, 'matrix' | 'gain'>, value: number[]) => {
         setAdjustments({ ...adjustments, [key]: value[0] });
     };
     
     const handleReset = () => {
         setAdjustments({
+            ...adjustments, // Keep gain
             brightness: 100,
             contrast: 100,
             saturate: 100,
