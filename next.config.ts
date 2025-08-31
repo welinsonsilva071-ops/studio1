@@ -24,6 +24,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '2gb', // Allow large media uploads
+      timeout: 120, // Increase timeout for long-running AI tasks
+    },
+  },
 };
 
 export default nextConfig;
