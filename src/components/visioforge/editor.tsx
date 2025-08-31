@@ -93,7 +93,7 @@ export function Editor() {
 
     useEffect(() => {
         const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-            if (editorState.mediaUrl) {
+            if (editorState.mediaUrl && !isRestoredSession) {
                 event.preventDefault();
                 event.returnValue = 'Você tem certeza que quer sair? Suas alterações não salvas serão perdidas.';
             }
@@ -104,7 +104,7 @@ export function Editor() {
         return () => {
             window.removeEventListener('beforeunload', handleBeforeUnload);
         };
-    }, [editorState.mediaUrl]);
+    }, [editorState.mediaUrl, isRestoredSession]);
     
     const updateEditorState = (updates: Partial<EditorState>) => {
         setEditorState(prevState => ({ ...prevState, ...updates }));
@@ -166,23 +166,25 @@ export function Editor() {
     const renderContent = () => {
         if (isRestoredSession && editorState.mediaUrl) {
             return (
-                <Card className="flex flex-col items-center justify-center gap-6 p-10 border-2 border-dashed border-primary/20 rounded-2xl text-center bg-card/50 max-w-lg">
-                     <h2 className="text-2xl font-bold">Continuar de onde parou?</h2>
-                     <p className="text-muted-foreground">
-                        Encontramos uma edição salva. Você gostaria de continuar ou iniciar um novo projeto?
-                    </p>
-                    <Card className="relative w-48 h-48 rounded-lg overflow-hidden border">
-                        <Image src={editorState.mediaUrl} alt="Sessão anterior" fill className="object-cover" />
+                <div className="flex-1 flex items-center justify-center">
+                    <Card className="flex flex-col items-center justify-center gap-6 p-10 border-2 border-dashed border-primary/20 rounded-2xl text-center bg-card/50 max-w-lg">
+                        <h2 className="text-2xl font-bold">Continuar de onde parou?</h2>
+                        <p className="text-muted-foreground">
+                            Encontramos uma edição salva. Você gostaria de continuar ou iniciar um novo projeto?
+                        </p>
+                        <Card className="relative w-48 h-48 rounded-lg overflow-hidden border">
+                            <Image src={editorState.mediaUrl} alt="Sessão anterior" fill className="object-cover" />
+                        </Card>
+                        <div className='flex gap-4'>
+                            <Button onClick={handleContinueEditing} size="lg">
+                                <Edit className="mr-2 h-4 w-4" /> Continuar Editando
+                            </Button>
+                            <Button onClick={handleStartNewProject} size="lg" variant="destructive">
+                            <Trash2 className="mr-2 h-4 w-4" /> Novo Projeto
+                            </Button>
+                        </div>
                     </Card>
-                    <div className='flex gap-4'>
-                        <Button onClick={handleContinueEditing} size="lg">
-                            <Edit className="mr-2 h-4 w-4" /> Continuar Editando
-                        </Button>
-                        <Button onClick={handleStartNewProject} size="lg" variant="destructive">
-                           <Trash2 className="mr-2 h-4 w-4" /> Novo Projeto
-                        </Button>
-                    </div>
-                </Card>
+                </div>
             )
         }
 
@@ -202,7 +204,7 @@ export function Editor() {
                         />
                     </div>
                    
-                    <div className="w-full flex-grow-0 max-w-5xl z-10">
+                    <div className="w-full flex-grow-0 max-w-5xl mx-auto z-10">
                         {isPropertiesVisible && (
                              <PropertiesSidebar
                                 selectedTool={selectedTool}
@@ -229,17 +231,19 @@ export function Editor() {
         }
 
         return (
-            <div className="flex flex-col items-center justify-center gap-6 p-10 border-2 border-dashed border-primary/20 rounded-2xl text-center bg-card/50">
-                <div className="rounded-full bg-primary/10 p-4">
-                    <UploadCloud className="h-12 w-12 text-primary" />
+            <div className="flex-1 flex items-center justify-center">
+                 <div className="flex flex-col items-center justify-center gap-6 p-10 border-2 border-dashed border-primary/20 rounded-2xl text-center bg-card/50">
+                    <div className="rounded-full bg-primary/10 p-4">
+                        <UploadCloud className="h-12 w-12 text-primary" />
+                    </div>
+                    <h2 className="text-2xl font-bold">Comece seu Projeto</h2>
+                    <p className="text-muted-foreground max-w-sm">
+                        Arraste e solte um arquivo aqui ou clique no botão abaixo para carregar uma imagem ou vídeo e começar a editar.
+                    </p>
+                    <Button onClick={handleUploadClick} size="lg">
+                        Carregar Mídia
+                    </Button>
                 </div>
-                <h2 className="text-2xl font-bold">Comece seu Projeto</h2>
-                <p className="text-muted-foreground max-w-sm">
-                    Arraste e solte um arquivo aqui ou clique no botão abaixo para carregar uma imagem ou vídeo e começar a editar.
-                </p>
-                <Button onClick={handleUploadClick} size="lg">
-                    Carregar Mídia
-                </Button>
             </div>
         );
     }
@@ -254,7 +258,7 @@ export function Editor() {
                 className="hidden"
                 accept="image/*,video/*"
             />
-            <main className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 overflow-hidden relative bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background">
+            <main className="flex-1 flex flex-col p-4 md:p-8 overflow-y-auto bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-secondary/50 to-background">
                 {renderContent()}
             </main>
         </div>
